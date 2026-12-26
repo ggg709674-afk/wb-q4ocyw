@@ -148,7 +148,12 @@ td.nm{white-space:nowrap}
         <button data-k="all" aria-pressed="false">전체</button>
       </div>
       <label class="dr">처리일 <input type="date" id="df"> ~ <input type="date" id="dt"></label>
-      <button class="btn" id="d7" type="button">최근 7일</button>
+      <div class="seg" id="rangeSeg">
+        <button data-r="7" aria-pressed="true">최근 7일</button>
+        <button data-r="14" aria-pressed="false">14일</button>
+        <button data-r="30" aria-pressed="false">30일</button>
+        <button data-r="month" aria-pressed="false">이번달</button>
+      </div>
       <input type="search" id="q" placeholder="서비스번호·상품·고객번호 검색">
     </div>
     <div class="card tbl-wrap"><table class="cardify" id="umt"><thead><tr>
@@ -298,11 +303,17 @@ td.nm{white-space:nowrap}
   $$('#kindSeg button').forEach(b => b.onclick = () => { S.kind = b.dataset.k; $$('#kindSeg button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderUm(); });
   $('#q').addEventListener('input', e => { S.q = e.target.value; renderUm(); });
   const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  function last7() { const t = new Date(); const f = new Date(t); f.setDate(t.getDate() - 6); S.df = ymd(f); S.dt = ymd(t); $('#df').value = S.df; $('#dt').value = S.dt; }
-  last7();
-  $('#df').addEventListener('change', e => { S.df = e.target.value; renderUm(); });
-  $('#dt').addEventListener('change', e => { S.dt = e.target.value; renderUm(); });
-  $('#d7').onclick = () => { last7(); renderUm(); };
+  function setRange(r) {
+    const t = new Date(), f = new Date(t);
+    if (r === 'month') f.setDate(1); else f.setDate(t.getDate() - (Number(r) - 1));
+    S.df = ymd(f); S.dt = ymd(t); $('#df').value = S.df; $('#dt').value = S.dt;
+    $$('#rangeSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.r === String(r))));
+  }
+  const clearRange = () => $$('#rangeSeg button').forEach(b => b.setAttribute('aria-pressed', 'false'));
+  setRange('7');
+  $('#df').addEventListener('change', e => { S.df = e.target.value; clearRange(); renderUm(); });
+  $('#dt').addEventListener('change', e => { S.dt = e.target.value; clearRange(); renderUm(); });
+  $$('#rangeSeg button').forEach(b => b.onclick = () => { setRange(b.dataset.r); renderUm(); });
 
   // ---------- 메모 ----------
   let editing = null, confirmDel = null, saving = false;
