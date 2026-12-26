@@ -33,7 +33,10 @@ nav button:hover{color:#fff}
 .hd-r button{background:none;border:1px solid #3b4a6e;color:#c9d1e3;border-radius:6px;padding:3px 10px;cursor:pointer;font-size:12px}
 h1{font-size:20px;letter-spacing:-.02em;margin:24px 0 4px}
 .sub{color:var(--ink2);margin:0 0 16px;font-size:13px}
-.chips{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.sum{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap;margin:0 0 12px;font-size:13px;color:var(--ink2)}
+.sum b{font-size:20px;font-variant-numeric:tabular-nums;margin-right:4px}
+.sum .r b{color:var(--red)} .sum .g b{color:var(--green)}
+tr.fin td{background:#fafbfc} tr.fin td:not(:first-child):not(:last-child){color:var(--ink3)}
 .chip{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:120px;cursor:pointer;text-align:left}
 .chip b{display:block;font-size:22px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .chip span{font-size:12px;color:var(--ink2)}
@@ -130,8 +133,8 @@ td.nm{white-space:nowrap}
   <!-- 미매칭 -->
   <section data-view="um">
     <h1>워크라인 자동개통 미매칭</h1>
-    <p class="sub">워크라인 [SKT] 자동 개통완료 내역의 미매칭은 고객정보를 고쳐도 목록에서 안 지워집니다. 여기서는 10분마다 그 서비스번호가 지금 워크라인에 있는지 다시 확인해 <b>매칭완료</b>로 표시합니다.</p>
-    <div class="chips" id="chips"></div>
+    <p class="sub">워크라인 [SKT] 자동 개통완료 내역의 미매칭은 고객정보를 고쳐도 목록에서 안 지워집니다. 여기서는 10분마다 그 서비스번호가 지금 워크라인에 있는지 다시 확인해, 고쳐진 건은 <b>처리완료</b>로 바꿔 보여 줍니다.</p>
+    <div class="sum" id="sum"></div>
     <div class="bar">
       <div class="seg" id="kindSeg">
         <button data-k="wire" aria-pressed="true">유선</button>
@@ -230,9 +233,8 @@ td.nm{white-space:nowrap}
     if (st === 'mob') return `<div class="hint grey">무선은 워크라인 가입번호 칸 형식이 달라 자동 확인하지 않습니다.</div>`;
     if (st === 'done' || st === 'warn') {
       const w = x.wl || {};
-      const head = st === 'warn'
-        ? `<div class="hint amber"><span class="t">번호는 맞음 · 워크라인 상태 ${esc(w.st)}</span> <span class="d">개통완료 처리가 필요할 수 있습니다.</span></div>`
-        : `<div class="hint green"><span class="t">매칭완료</span> <span class="d">${esc(md(x.done))} 확인</span></div>`;
+      const head = `<div class="hint green"><span class="t">워크라인 고객정보에 번호 입력됨</span> <span class="d">${esc(md(x.done))} 확인</span></div>`
+        + (st === 'warn' ? `<div class="hint amber"><span class="t">워크라인 상태 ${esc(w.st)}</span> <span class="d">개통완료 처리가 필요할 수 있습니다.</span></div>` : '');
       return head + `<div class="hint d">고객번호 <span class="mono">${esc(w.goods)}</span> · ${esc(w.prod)} · ${esc(w.st)}${w.gt ? ' · 개통 ' + esc(md(w.gt)) : ''}<br>${esc(w.partner)}</div>`;
     }
     const h = x.hint || {}; const out = [];
@@ -246,33 +248,18 @@ td.nm{white-space:nowrap}
   }
   function renderUm() {
     const D = S.um;
-    if (!D) { $('#umt tbody').innerHTML = `<tr><td colspan="8" class="empty">아직 수집된 자료가 없습니다. TkeyManager가 10분마다 올립니다.</td></tr>`; $('#chips').innerHTML = ''; return; }
+    if (!D) { $('#umt tbody').innerHTML = `<tr><td colspan="8" class="empty">아직 수집된 자료가 없습니다. TkeyManager가 10분마다 올립니다.</td></tr>`; $('#sum').innerHTML = ''; return; }
     const all = D.items || [], bySvc = Object.fromEntries(all.map(x => [x.svc, x]));
     const byKind = all.filter(x => S.kind === 'all' || x.kind === S.kind);
-    const cnt = { todo: 0, done: 0, warn: 0, mob: 0 };
-    byKind.forEach(x => cnt[stateOf(x)]++);
-    const chips = [
-      ['todo', '처리 필요', cnt.todo, 'red'],
-      ['done', '매칭완료', cnt.done + cnt.warn, 'green'],
-      ...(cnt.mob ? [['mob', '무선 · 자동확인 안 함', cnt.mob, 'grey']] : []),
-      ['all', '전체', byKind.length, ''],
-    ];
-    if (!chips.some(c => c[0] === S.filt)) S.filt = 'todo';
-    $('#chips').innerHTML = chips.map(([k, l, n, c]) => `<button class="chip ${c}" data-f="${k}" aria-pressed="${S.filt === k}"><b>${n}</b><span>${l}</span></button>`).join('');
-    $$('#chips .chip').forEach(b => b.onclick = () => { S.filt = b.dataset.f; renderUm(); });
+    const fin = x => { const s = stateOf(x); return s === 'done' || s === 'warn'; };
+    const nTodo = byKind.filter(x => stateOf(x) === 'todo').length, nFin = byKind.filter(fin).length, nMob = byKind.filter(x => stateOf(x) === 'mob').length;
+    $('#sum').innerHTML = `<span class="r"><b>${nTodo}</b>처리 필요</span><span class="g"><b>${nFin}</b>처리완료</span>${nMob ? `<span><b>${nMob}</b>무선(자동 확인 안 함)</span>` : ''}`;
     const q = S.q.trim().toLowerCase();
-    let rows = byKind.filter(x => {
-      const s = stateOf(x);
-      if (S.filt === 'todo' && s !== 'todo') return false;
-      if (S.filt === 'done' && !(s === 'done' || s === 'warn')) return false;
-      if (S.filt === 'mob' && s !== 'mob') return false;
-      if (!q) return true;
-      return [x.svc, x.prod, x.wl && x.wl.goods, x.hint && x.hint.goods, x.wl && x.wl.partner, x.hint && x.hint.partner].join(' ').toLowerCase().includes(q);
-    });
-    const ord = { todo: 0, warn: 1, done: 2, mob: 3 };
-    rows.sort((a, b) => ord[stateOf(a)] - ord[stateOf(b)] || (b.gt || '').localeCompare(a.gt || ''));
-    const badge = { todo: '<span class="badge b-red">처리 필요</span>', done: '<span class="badge b-green">매칭완료</span>', warn: '<span class="badge b-amber">상태 확인</span>', mob: '<span class="badge b-grey">무선</span>' };
-    $('#umt tbody').innerHTML = rows.length ? rows.map(x => `<tr>
+    let rows = byKind.filter(x => !q || [x.svc, x.prod, x.wl && x.wl.goods, x.hint && x.hint.goods, x.wl && x.wl.partner, x.hint && x.hint.partner].join(' ').toLowerCase().includes(q));
+    const ord = { todo: 0, mob: 1, warn: 2, done: 2 };
+    rows.sort((a, b) => ord[stateOf(a)] - ord[stateOf(b)] || (fin(a) ? (b.done || '').localeCompare(a.done || '') : 0) || (b.gt || '').localeCompare(a.gt || ''));
+    const badge = { todo: '<span class="badge b-red">처리 필요</span>', done: '<span class="badge b-green">처리완료</span>', warn: '<span class="badge b-green">처리완료</span>', mob: '<span class="badge b-grey">무선</span>' };
+    $('#umt tbody').innerHTML = rows.length ? rows.map(x => `<tr class="${fin(x) ? 'fin' : ''}">
       <td>${badge[stateOf(x)]}</td>
       <td data-l="구분">${x.kind === 'wire' ? '유선' : '무선'}${x.pk ? `<span class="tag">${esc(x.pk)}</span>` : ''}</td>
       <td class="nm" data-l="고객명">${esc(x.name)}</td>
@@ -281,8 +268,8 @@ td.nm{white-space:nowrap}
       <td class="num" data-l="청약">${esc((x.appl || '').slice(0, 10))}</td>
       <td class="num" data-l="개통">${esc(x.gt)}</td>
       <td>${hintHtml(x, bySvc)}</td></tr>`).join('')
-      : `<tr><td colspan="8" class="empty">${S.filt === 'todo' ? '처리할 미매칭이 없습니다.' : '해당하는 건이 없습니다.'}</td></tr>`;
-    $('#umfoot').innerHTML = `워크라인 확인 ${esc(D.at)} · 처리일 ${esc(D.from)} ~ ${esc(D.to)}의 미매칭 ${D.n}건 기준 · 10분마다 갱신<br>고객번호는 워크라인 고객관리 검색에서 "고객번호"를 골라 찾을 수 있습니다. 워크라인 미매칭 목록에서 빠진 건은 여기서도 사라집니다. 매칭완료 = 지금 워크라인 고객정보에 그 서비스번호가 있음.`;
+      : `<tr><td colspan="8" class="empty">${q ? '해당하는 건이 없습니다.' : '미매칭이 없습니다.'}</td></tr>`;
+    $('#umfoot').innerHTML = `워크라인 확인 ${esc(D.at)} · 처리일 ${esc(D.from)} ~ ${esc(D.to)}의 미매칭 ${D.n}건 기준 · 10분마다 갱신<br>처리완료 = 워크라인 미매칭에는 남아 있지만, 그 서비스번호가 지금 워크라인 고객정보에 들어가 있음. 고객번호는 워크라인 고객관리 검색에서 "고객번호"를 골라 찾을 수 있습니다.`;
     $('#upd').textContent = '갱신 ' + (D.at || '').slice(5).replace('-', '/');
   }
   $$('#kindSeg button').forEach(b => b.onclick = () => { S.kind = b.dataset.k; $$('#kindSeg button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderUm(); });
