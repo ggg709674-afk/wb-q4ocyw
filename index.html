@@ -284,7 +284,7 @@ td.nm{white-space:nowrap}
       <td class="nm" data-l="고객명">${esc(x.name)}</td>
       <td class="num mono" data-l="Tkey 서비스번호">${esc(x.svc)}</td>
       <td class="num mono" data-l="우리 서비스번호">${w ? esc(w.join) : (x.nochk ? dash : '<span class="none">없음</span>')}</td>
-      <td data-l="Tkey 상품">${x.plan ? esc(x.plan) + `<div class="tm">워크라인 표기: ${esc(x.prod)}</div>` : (x.kind === 'mobile' ? `<span class="muted">${esc(x.prod)}</span><div class="tm">티키에서 요금제 못 찾음</div>` : esc(x.prod))}</td>
+      <td data-l="Tkey 상품">${x.plan ? esc(x.plan) : (x.kind === 'mobile' ? `<span class="muted">${esc(x.prod)}</span><div class="tm">티키에서 요금제 못 찾음</div>` : esc(x.prod))}</td>
       <td data-l="우리 상품">${w ? esc(((w.prod || '') + ' ' + (w.opt || '')).trim()) + (x.pdiff ? ' <span class="neq" title="Tkey와 다름">≠</span>' : '') : dash}</td>
       <td class="num" data-l="Tkey 청약일">${esc((x.appl || '').slice(0, 10))}<div class="tm">${esc((x.appl || '').slice(11, 16))}</div></td>
       <td class="num" data-l="우리 유치일">${w ? dcell(w.yuchi, x.appl) : dash}</td>
