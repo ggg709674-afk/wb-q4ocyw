@@ -138,7 +138,7 @@ td.nm{white-space:nowrap}
         <button data-k="mobile" aria-pressed="false">무선</button>
         <button data-k="all" aria-pressed="false">전체</button>
       </div>
-      <input type="search" id="q" placeholder="서비스번호·상품·접수번호 검색">
+      <input type="search" id="q" placeholder="서비스번호·상품·고객번호 검색">
     </div>
     <div class="card tbl-wrap"><table class="cardify" id="umt"><thead><tr>
       <th>상태</th><th>구분</th><th>고객명</th><th>taka 서비스번호</th><th>taka 상품</th><th>청약일</th><th>개통일</th><th>워크라인 확인 결과</th>
@@ -233,11 +233,11 @@ td.nm{white-space:nowrap}
       const head = st === 'warn'
         ? `<div class="hint amber"><span class="t">번호는 맞음 · 워크라인 상태 ${esc(w.st)}</span> <span class="d">개통완료 처리가 필요할 수 있습니다.</span></div>`
         : `<div class="hint green"><span class="t">매칭완료</span> <span class="d">${esc(md(x.done))} 확인</span></div>`;
-      return head + `<div class="hint d">접수 <span class="mono">${esc(w.goods)}</span> · ${esc(w.prod)} · ${esc(w.st)}${w.gt ? ' · 개통 ' + esc(md(w.gt)) : ''}<br>${esc(w.partner)}</div>`;
+      return head + `<div class="hint d">고객번호 <span class="mono">${esc(w.goods)}</span> · ${esc(w.prod)} · ${esc(w.st)}${w.gt ? ' · 개통 ' + esc(md(w.gt)) : ''}<br>${esc(w.partner)}</div>`;
     }
     const h = x.hint || {}; const out = [];
-    if (h.wrong) out.push(`<div class="hint red"><span class="t">번호 오입력 의심</span><br><span class="d">접수 <span class="mono">${esc(h.goods)}</span>(${esc(h.partner)})의 ${esc(h.wrong.prod)} 줄이 <span class="mono">${esc(h.wrong.join)}</span>로 입력되어 있습니다. <em class="mono">${esc(x.svc)}</em>로 고치면 됩니다.</span></div>`);
-    else if (h.goods) out.push(`<div class="hint red"><span class="t">같은 고객은 워크라인에 있음</span><br><span class="d">묶인 번호 <span class="mono">${esc(h.b)}</span>가 접수 <span class="mono">${esc(h.goods)}</span>(${esc(h.partner)})에 있습니다. 이 ${esc(x.pk || '상품')} 줄이 없거나 번호가 다릅니다.</span></div>`);
+    if (h.wrong) out.push(`<div class="hint red"><span class="t">번호 오입력 의심</span><br><span class="d">고객번호 <span class="mono">${esc(h.goods)}</span>(${esc(h.partner)})의 ${esc(h.wrong.prod)} 줄이 <span class="mono">${esc(h.wrong.join)}</span>로 입력되어 있습니다. <em class="mono">${esc(x.svc)}</em>로 고치면 됩니다.</span></div>`);
+    else if (h.goods) out.push(`<div class="hint red"><span class="t">같은 고객은 워크라인에 있음</span><br><span class="d">묶인 번호 <span class="mono">${esc(h.b)}</span>가 고객번호 <span class="mono">${esc(h.goods)}</span>(${esc(h.partner)})에 있습니다. 이 ${esc(x.pk || '상품')} 줄이 없거나 번호가 다릅니다.</span></div>`);
     else if (h.b && bySvc[h.b] && !bySvc[h.b].done) out.push(`<div class="hint red"><span class="t">워크라인에 접수 자체가 없음</span><br><span class="d">묶인 번호 <span class="mono">${esc(h.b)}</span>도 워크라인에 없습니다. 누구 건인지 확인해 접수 등록이 필요합니다.</span></div>`);
     else if (x.pk === '전화') out.push(`<div class="hint grey"><span class="t">전화 상품</span> · 워크라인에 안 넣는 상품이면 무시해도 됩니다.</div>`);
     else out.push(`<div class="hint red"><span class="t">워크라인에 이 서비스번호 없음</span></div>`);
@@ -282,7 +282,7 @@ td.nm{white-space:nowrap}
       <td class="num" data-l="개통">${esc(x.gt)}</td>
       <td>${hintHtml(x, bySvc)}</td></tr>`).join('')
       : `<tr><td colspan="8" class="empty">${S.filt === 'todo' ? '처리할 미매칭이 없습니다.' : '해당하는 건이 없습니다.'}</td></tr>`;
-    $('#umfoot').innerHTML = `워크라인 확인 ${esc(D.at)} · 처리일 ${esc(D.from)} ~ ${esc(D.to)}의 미매칭 ${D.n}건 기준 · 10분마다 갱신<br>워크라인 미매칭 목록에서 빠진 건은 여기서도 사라집니다. 매칭완료 = 지금 워크라인 고객정보에 그 서비스번호가 있음.`;
+    $('#umfoot').innerHTML = `워크라인 확인 ${esc(D.at)} · 처리일 ${esc(D.from)} ~ ${esc(D.to)}의 미매칭 ${D.n}건 기준 · 10분마다 갱신<br>고객번호는 워크라인 고객관리 검색에서 "고객번호"를 골라 찾을 수 있습니다. 워크라인 미매칭 목록에서 빠진 건은 여기서도 사라집니다. 매칭완료 = 지금 워크라인 고객정보에 그 서비스번호가 있음.`;
     $('#upd').textContent = '갱신 ' + (D.at || '').slice(5).replace('-', '/');
   }
   $$('#kindSeg button').forEach(b => b.onclick = () => { S.kind = b.dataset.k; $$('#kindSeg button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderUm(); });
