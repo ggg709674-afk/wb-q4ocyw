@@ -36,9 +36,18 @@ h1{font-size:20px;letter-spacing:-.02em;margin:24px 0 4px}
 .sum{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap;margin:0 0 12px;font-size:13px;color:var(--ink2)}
 .sum b{font-size:20px;font-variant-numeric:tabular-nums;margin-right:4px}
 .sum .r b{color:var(--red)} .sum .g b{color:var(--green)}
-#umt{min-width:1240px} #umt td.res{min-width:260px;max-width:360px} #umt th,#umt td{padding-left:9px;padding-right:9px}
+#umt{min-width:1180px}
+#umt th,#umt td{padding:9px 8px;white-space:nowrap;vertical-align:middle}
+#umt td.cut{max-width:150px;overflow:hidden;text-overflow:ellipsis}
+#umt td.res{max-width:380px;overflow:hidden;text-overflow:ellipsis}
+#umt tbody tr.row{cursor:pointer}
+#umt tbody tr.row:hover td{background:#f4f7fc}
+#umt tbody tr.row.open td{background:#eef3fb}
+#umt tr.det td{white-space:normal;background:#f8fafd;padding:10px 16px 12px 16px;border-bottom:1px solid var(--line)}
+.rs{font-weight:600} .rs.red{color:var(--red)} .rs.green{color:var(--green)} .rs.amber{color:var(--amber)} .rs.grey{color:var(--ink3);font-weight:500}
+.rs .sm{color:var(--ink2);font-weight:500}
 .none{color:var(--red);font-weight:600} .neq{color:var(--red);font-weight:700} .tm{font-size:11px;color:var(--ink3)}
-tr.fin td{background:#fafbfc} tr.fin td:not(:first-child):not(:last-child){color:var(--ink3)}
+tr.fin td{background:#fafbfc} tr.fin td:not(:first-child):not(.res){color:var(--ink3)}
 .chip{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:120px;cursor:pointer;text-align:left}
 .chip b{display:block;font-size:22px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .chip span{font-size:12px;color:var(--ink2)}
@@ -102,7 +111,8 @@ td.nm{white-space:nowrap}
   .hd-r{width:100%;margin-left:0;justify-content:space-between}
   .chip{min-width:0;flex:1 1 40%}
   #umt{min-width:0}
-  #umt td.res{min-width:0;max-width:none}
+  #umt th,#umt td{white-space:normal}
+  #umt td.cut,#umt td.res{max-width:none}
   table.cardify thead{display:none}
   table.cardify tr{display:block;border-bottom:1px solid var(--line);padding:10px 12px}
   table.cardify td{display:block;border:0;padding:2px 0}
@@ -199,7 +209,7 @@ td.nm{white-space:nowrap}
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const store = { get(k){ try{ return localStorage.getItem(k) }catch(e){ return null } }, set(k,v){ try{ localStorage.setItem(k,v) }catch(e){} }, del(k){ try{ localStorage.removeItem(k) }catch(e){} } };
   let PASS = store.get(PK) || '';
-  const S = { um: null, umAt: null, memo: { notes: [] }, memoAt: null, kind: 'wire', filt: 'todo', q: '', mf: 'open', tab: 'um' };
+  const S = { um: null, umAt: null, memo: { notes: [] }, memoAt: null, kind: 'wire', filt: 'todo', q: '', mf: 'open', tab: 'um', open: new Set() };
 
   async function rpc(name, body) {
     const r = await fetch(`${SB}/rest/v1/rpc/${name}`, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -266,6 +276,19 @@ td.nm{white-space:nowrap}
     if (daysSince(x.gt) > 7) out.push(`<div class="hint grey">개통 ${daysSince(x.gt)}일 지남 · 고쳐도 워크라인이 자동으로 개통완료 처리하지 않을 수 있습니다.</div>`);
     return out.join('');
   }
+  function shortRes(x, bySvc) {
+    const st = stateOf(x), w = x.wl || {}, h = x.hint || {};
+    const old = daysSince(x.gt) > 7 ? ` <span class="sm">· 개통 ${daysSince(x.gt)}일 지남</span>` : '';
+    if (st === 'mob') return `<span class="rs grey">무선 · 자동 확인 안 함</span>`;
+    if (st === 'warn') return `<span class="rs amber">처리완료 · 워크라인 상태 ${esc(w.st)} 확인</span>`;
+    if (st === 'done') return `<span class="rs green">처리완료 ${esc(md(x.done))} <span class="sm">· 고객번호 ${esc(w.goods)}</span></span>`;
+    if (x.pdiff) return `<span class="rs red">상품 다름 <span class="sm">· Tkey ${esc(x.prod)} / 우리 ${esc(((w.prod || '') + ' ' + (w.opt || '')).trim())}</span></span>${old}`;
+    if (h.wrong) return `<span class="rs red">번호 오입력 <span class="sm">· ${esc(h.wrong.join)} → ${esc(x.svc)} (고객번호 ${esc(h.goods)})</span></span>`;
+    if (h.goods) return `<span class="rs red">같은 고객 있음 <span class="sm">· 고객번호 ${esc(h.goods)}, ${esc(x.pk || '상품')} 줄 없음</span></span>`;
+    if (h.b && bySvc[h.b] && !bySvc[h.b].done) return `<span class="rs red">접수 없음 <span class="sm">· 짝 번호 ${esc(h.b)}도 없음</span></span>${old}`;
+    if (x.pk === '전화') return `<span class="rs grey">전화 상품 · 워크라인 미등록이면 무시</span>${old}`;
+    return `<span class="rs red">워크라인에 번호 없음</span>${old}`;
+  }
   function renderUm() {
     const D = S.um;
     if (!D) { $('#umt tbody').innerHTML = `<tr><td colspan="14" class="empty">아직 수집된 자료가 없습니다. TkeyManager가 10분마다 올립니다.</td></tr>`; $('#sum').innerHTML = ''; return; }
@@ -280,28 +303,31 @@ td.nm{white-space:nowrap}
     rows.sort((a, b) => ord[stateOf(a)] - ord[stateOf(b)] || (fin(a) ? (b.done || '').localeCompare(a.done || '') : 0) || (b.gt || '').localeCompare(a.gt || ''));
     const badge = { todo: '<span class="badge b-red">처리 필요</span>', done: '<span class="badge b-green">처리완료</span>', warn: '<span class="badge b-green">처리완료</span>', mob: '<span class="badge b-grey">무선</span>' };
     const dash = '<span class="muted">-</span>';
-    const dcell = (ours, tk) => { if (!ours) return dash; const o = String(ours).slice(0, 10); return esc(o) + (tk && o !== String(tk).slice(0, 10) ? ' <span class="neq" title="Tkey와 다름">≠</span>' : ''); };
-    $('#umt tbody').innerHTML = rows.length ? rows.map((x, i) => { const w = x.wl || null; return `<tr class="${fin(x) ? 'fin' : ''}">
+    const dcell = (ours, tk) => { if (!ours) return dash; const o = String(ours).slice(0, 10); return esc(md(o)) + (tk && o !== String(tk).slice(0, 10) ? ' <span class="neq" title="Tkey와 다름">≠</span>' : ''); };
+    const tkProd = x => x.plan ? x.plan : x.prod;
+    const ourProd = w => ((w.prod || '') + ' ' + (w.opt || '')).trim();
+    $('#umt tbody').innerHTML = rows.length ? rows.map((x, i) => { const w = x.wl || null, op = S.open.has(x.svc); return `<tr class="row ${fin(x) ? 'fin' : ''} ${op ? 'open' : ''}" data-svc="${esc(x.svc)}">
       <td>${badge[stateOf(x)]}</td>
       <td class="num muted" data-l="No">${i + 1}</td>
-      <td class="num" data-l="처리시각">${esc(x.proc)}</td>
-      <td data-l="구분">${x.kind === 'wire' ? '유선' : '무선'}${x.ch ? `<div class="tm">${esc(x.ch === '특판2' ? '특판2(1702)' : x.ch)}</div>` : ''}</td>
+      <td class="num" data-l="처리시각">${esc(md(x.proc))} ${esc((x.proc || '').slice(11, 16))}</td>
+      <td data-l="구분">${x.kind === 'wire' ? '유선' : '무선'}</td>
       <td class="nm" data-l="고객명">${esc(x.name)}</td>
       <td class="num mono" data-l="Tkey 서비스번호">${esc(x.svc)}</td>
       <td class="num mono" data-l="우리 서비스번호">${w ? esc(w.join) : (x.nochk ? dash : '<span class="none">없음</span>')}</td>
-      <td data-l="Tkey 상품">${x.plan ? esc(x.plan) : (x.kind === 'mobile' ? `<span class="muted">${esc(x.prod)}</span><div class="tm">티키에서 요금제 못 찾음</div>` : esc(x.prod))}</td>
-      <td data-l="우리 상품">${w ? esc(((w.prod || '') + ' ' + (w.opt || '')).trim()) + (x.pdiff ? ' <span class="neq" title="Tkey와 다름">≠</span>' : '') : dash}</td>
-      <td class="num" data-l="Tkey 청약일">${esc((x.appl || '').slice(0, 10))}<div class="tm">${esc((x.appl || '').slice(11, 16))}</div></td>
+      <td class="cut" data-l="Tkey 상품" title="${esc(tkProd(x))}">${x.kind === 'mobile' && !x.plan ? `<span class="muted">${esc(x.prod)}</span>` : esc(tkProd(x))}</td>
+      <td class="cut" data-l="우리 상품" title="${w ? esc(ourProd(w)) : ''}">${w ? esc(ourProd(w)) + (x.pdiff ? ' <span class="neq" title="Tkey와 다름">≠</span>' : '') : dash}</td>
+      <td class="num" data-l="Tkey 청약일">${esc(md(x.appl))}</td>
       <td class="num" data-l="우리 유치일">${w ? dcell(w.yuchi, x.appl) : dash}</td>
-      <td class="num" data-l="Tkey 개통일">${esc(x.gt)}</td>
+      <td class="num" data-l="Tkey 개통일">${esc(md(x.gt)) || dash}</td>
       <td class="num" data-l="우리 개통일">${w ? dcell(w.gt, x.gt) : dash}</td>
-      <td class="res">${hintHtml(x, bySvc)}</td></tr>`; }).join('')
+      <td class="res" data-l="확인 결과">${shortRes(x, bySvc)}</td></tr>${op ? `<tr class="det"><td colspan="14">${hintHtml(x, bySvc)}</td></tr>` : ''}`; }).join('')
       : `<tr><td colspan="14" class="empty">${q ? '해당하는 건이 없습니다.' : '미매칭이 없습니다.'}</td></tr>`;
     $('#umfoot').innerHTML = `워크라인 확인 ${esc(D.at)} · 10분마다 갱신 · 처리일은 최근 45일(${esc(D.from)}부터)까지 고를 수 있습니다. 기본은 워크라인 화면처럼 최근 7일<br>처리완료 = 워크라인 미매칭에는 남아 있지만, 그 서비스번호가 지금 워크라인 고객정보에 들어가 있음. 고객번호는 워크라인 고객관리 검색에서 "고객번호"를 골라 찾을 수 있습니다.`;
     $('#upd').textContent = '갱신 ' + (D.at || '').slice(5).replace('-', '/');
   }
   $$('#kindSeg button').forEach(b => b.onclick = () => { S.kind = b.dataset.k; $$('#kindSeg button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderUm(); });
   $('#q').addEventListener('input', e => { S.q = e.target.value; renderUm(); });
+  $('#umt tbody').addEventListener('click', e => { const tr = e.target.closest('tr.row'); if (!tr) return; const k = tr.dataset.svc; S.open.has(k) ? S.open.delete(k) : S.open.add(k); renderUm(); });
   const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   function setRange(r) {
     const t = new Date(), f = new Date(t);
