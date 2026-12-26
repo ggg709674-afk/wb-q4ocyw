@@ -38,10 +38,9 @@ h1{font-size:20px;letter-spacing:-.02em;margin:24px 0 4px}
 .sum{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap;margin:0 0 12px;font-size:13px;color:var(--ink2)}
 .sum b{font-size:20px;font-variant-numeric:tabular-nums;margin-right:4px}
 .sum .r b{color:var(--red)} .sum .g b{color:var(--green)}
-#umt{min-width:1180px}
-#umt th,#umt td{padding:9px 8px;white-space:nowrap;vertical-align:middle}
-#umt td.cut{max-width:150px;overflow:hidden;text-overflow:ellipsis}
-#umt td.res{max-width:380px;overflow:hidden;text-overflow:ellipsis}
+#umt{min-width:1200px;table-layout:fixed}
+#umt th,#umt td{padding:9px 6px;white-space:nowrap;vertical-align:middle;text-align:center}
+#umt tbody tr.row td{overflow:hidden;text-overflow:ellipsis}
 #umt tbody tr.row{cursor:pointer}
 #umt tbody tr.row:hover td{background:#f4f7fc}
 #umt tbody tr.row.open td{background:#eef3fb}
@@ -116,9 +115,9 @@ td.nm{white-space:nowrap}
   .hd-r button{height:32px;padding:0 11px}
   nav{order:2;width:100%;height:42px;overflow-x:auto}
   .chip{min-width:0;flex:1 1 40%}
-  #umt{min-width:0}
-  #umt th,#umt td{white-space:normal}
-  #umt td.cut,#umt td.res{max-width:none}
+  #umt{min-width:0;table-layout:auto}
+  #umt th,#umt td{white-space:normal;text-align:left}
+  #umt tbody tr.row td{overflow:visible}
   table.cardify thead{display:none}
   table.cardify tr{display:block;border-bottom:1px solid var(--line);padding:10px 12px}
   table.cardify td{display:block;border:0;padding:2px 0}
@@ -172,7 +171,7 @@ td.nm{white-space:nowrap}
       </div>
       <input type="search" id="q" placeholder="서비스번호·상품·고객번호 검색">
     </div>
-    <div class="card tbl-wrap"><table class="cardify" id="umt"><thead><tr>
+    <div class="card tbl-wrap"><table class="cardify" id="umt"><colgroup><col style="width:76px"><col style="width:36px"><col style="width:96px"><col style="width:44px"><col style="width:64px"><col style="width:104px"><col style="width:104px"><col style="width:130px"><col style="width:130px"><col style="width:70px"><col style="width:70px"><col style="width:70px"><col style="width:70px"><col></colgroup><thead><tr>
       <th>상태</th><th>No</th><th>처리시각</th><th>구분</th><th>고객명</th><th>Tkey 서비스번호</th><th>우리 서비스번호</th><th>Tkey 상품</th><th>우리 상품</th><th>Tkey 청약일</th><th>우리 유치일</th><th>Tkey 개통일</th><th>우리 개통일</th><th>확인 결과</th>
     </tr></thead><tbody></tbody></table></div>
     <div class="foot" id="umfoot"></div>
@@ -319,14 +318,14 @@ td.nm{white-space:nowrap}
       <td data-l="구분">${x.kind === 'wire' ? '유선' : '무선'}</td>
       <td class="nm" data-l="고객명">${esc(x.name)}</td>
       <td class="num mono" data-l="Tkey 서비스번호">${esc(x.svc)}</td>
-      <td class="num mono" data-l="우리 서비스번호">${w ? esc(w.join) : (x.nochk ? dash : '<span class="none">없음</span>')}</td>
+      <td class="num mono" data-l="우리 서비스번호" title="${w ? esc(w.join) : ''}">${w ? esc(w.join) : (x.nochk ? dash : '<span class="none">없음</span>')}</td>
       <td class="cut" data-l="Tkey 상품" title="${esc(tkProd(x))}">${x.kind === 'mobile' && !x.plan ? `<span class="muted">${esc(x.prod)}</span>` : esc(tkProd(x))}</td>
       <td class="cut" data-l="우리 상품" title="${w ? esc(ourProd(w)) : ''}">${w ? esc(ourProd(w)) + (x.pdiff ? ' <span class="neq" title="Tkey와 다름">≠</span>' : '') : dash}</td>
       <td class="num" data-l="Tkey 청약일">${esc(md(x.appl))}</td>
       <td class="num" data-l="우리 유치일">${w ? dcell(w.yuchi, x.appl) : dash}</td>
       <td class="num" data-l="Tkey 개통일">${esc(md(x.gt)) || dash}</td>
       <td class="num" data-l="우리 개통일">${w ? dcell(w.gt, x.gt) : dash}</td>
-      <td class="res" data-l="확인 결과">${shortRes(x, bySvc)}</td></tr>${op ? `<tr class="det"><td colspan="14">${hintHtml(x, bySvc)}</td></tr>` : ''}`; }).join('')
+      <td class="res" data-l="확인 결과" title="${esc(String(shortRes(x, bySvc)).replace(/<[^>]+>/g, ''))}">${shortRes(x, bySvc)}</td></tr>${op ? `<tr class="det"><td colspan="14">${hintHtml(x, bySvc)}</td></tr>` : ''}`; }).join('')
       : `<tr><td colspan="14" class="empty">${q ? '해당하는 건이 없습니다.' : '미매칭이 없습니다.'}</td></tr>`;
     $('#umfoot').innerHTML = `워크라인 확인 ${esc(D.at)} · 10분마다 갱신 · 처리일은 최근 45일(${esc(D.from)}부터)까지 고를 수 있습니다. 기본은 워크라인 화면처럼 최근 7일<br>처리완료 = 워크라인 미매칭에는 남아 있지만, 그 서비스번호가 지금 워크라인 고객정보에 들어가 있음. 고객번호는 워크라인 고객관리 검색에서 "고객번호"를 골라 찾을 수 있습니다.`;
     $('#upd').textContent = '갱신 ' + (D.at || '').slice(5).replace('-', '/');
