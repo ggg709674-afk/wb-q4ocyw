@@ -21,16 +21,18 @@ html{scrollbar-gutter:stable}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Pretendard,-apple-system,"Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased}
 button,input,textarea,select{font:inherit;color:inherit}
 .wrap{max-width:1680px;margin:0 auto;padding-inline:20px;padding-block:0 48px}
-header{background:var(--navy);color:#fff}
-header .wrap{display:flex;align-items:center;gap:20px;min-height:56px;padding-block:0;flex-wrap:wrap}
-.brand{font-weight:800;font-size:17px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
-.brand i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--lime)}
-nav{display:flex;gap:4px}
-nav button{background:none;border:0;color:#b9c2d6;padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:600}
-nav button[aria-current="true"]{background:var(--navy2);color:#fff;box-shadow:inset 0 -2px 0 var(--lime)}
-nav button:hover{color:#fff}
-.hd-r{margin-left:auto;font-size:12px;color:#9aa5bd;display:flex;gap:12px;align-items:center}
-.hd-r button{background:none;border:1px solid #3b4a6e;color:#c9d1e3;border-radius:6px;padding:3px 10px;cursor:pointer;font-size:12px}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header .wrap{display:flex;align-items:center;gap:36px;height:58px;padding-block:0}
+.brand{display:flex;align-items:center;gap:9px;font-weight:750;font-size:15.5px;color:var(--ink);letter-spacing:-.02em;white-space:nowrap}
+.brand i{width:26px;height:26px;border-radius:8px;background:var(--navy);display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:800;line-height:1;color:var(--lime)}
+nav{display:flex;gap:4px;height:100%}
+nav button{border:0;background:none;padding:0 12px;height:100%;font-size:14px;font-weight:550;color:var(--ink3);cursor:pointer;position:relative;white-space:nowrap}
+nav button:hover{color:var(--ink2)}
+nav button[aria-current="true"]{color:var(--ink);font-weight:700}
+nav button[aria-current="true"]::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:2px;background:var(--ink);border-radius:2px}
+.hd-r{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--ink3);white-space:nowrap}
+.hd-r button{height:34px;padding:0 13px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:13px;font-weight:650;color:var(--ink2);cursor:pointer}
+.hd-r button:hover{border-color:#b0b8c1;color:var(--ink)}
 h1{font-size:20px;letter-spacing:-.02em;margin:24px 0 4px}
 .sub{color:var(--ink2);margin:0 0 16px;font-size:13px}
 .sum{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap;margin:0 0 12px;font-size:13px;color:var(--ink2)}
@@ -107,8 +109,12 @@ td.nm{white-space:nowrap}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;z-index:9}
 @media (max-width:720px){
   .wrap{padding-inline:16px}
-  header .wrap{gap:8px;padding-block:8px}
-  .hd-r{width:100%;margin-left:0;justify-content:space-between}
+  header{position:relative}
+  header .wrap{height:auto;flex-wrap:wrap;gap:8px;padding-block:10px 0}
+  .brand{order:0}
+  .hd-r{order:1;margin-left:auto}
+  .hd-r button{height:32px;padding:0 11px}
+  nav{order:2;width:100%;height:42px;overflow-x:auto}
   .chip{min-width:0;flex:1 1 40%}
   #umt{min-width:0}
   #umt th,#umt td{white-space:normal}
@@ -135,7 +141,7 @@ td.nm{white-space:nowrap}
 <div id="app" hidden>
 <header>
   <div class="wrap">
-    <div class="brand"><i></i>업무판</div>
+    <div class="brand"><i>업</i>업무판</div>
     <nav>
       <button data-tab="um" aria-current="true">미매칭</button>
       <button data-tab="hw">환수 매칭</button>
