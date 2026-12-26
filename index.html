@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>업무판</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --bg:#f3f5f9; --card:#fff; --line:#e3e7ee; --line2:#eef1f5;
+  --ink:#1b2333; --ink2:#4a5468; --ink3:#8a93a6;
+  --navy:#1f2a44; --navy2:#2c3a5c; --lime:#c6f432; --lime-ink:#2f3a07;
+  --red:#c0392b; --red-bg:#fdecea; --green:#1e7a46; --green-bg:#e6f4ec;
+  --amber:#9a6200; --amber-bg:#fff4dc; --blue:#2457b8; --blue-bg:#e8effc; --grey-bg:#eef0f4;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scrollbar-gutter:stable}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Pretendard,-apple-system,"Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}
+.wrap{max-width:1280px;margin:0 auto;padding-inline:20px;padding-block:0 48px}
+header{background:var(--navy);color:#fff}
+header .wrap{display:flex;align-items:center;gap:20px;min-height:56px;padding-block:0;flex-wrap:wrap}
+.brand{font-weight:800;font-size:17px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.brand i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--lime)}
+nav{display:flex;gap:4px}
+nav button{background:none;border:0;color:#b9c2d6;padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:600}
+nav button[aria-current="true"]{background:var(--navy2);color:#fff;box-shadow:inset 0 -2px 0 var(--lime)}
+nav button:hover{color:#fff}
+.hd-r{margin-left:auto;font-size:12px;color:#9aa5bd;display:flex;gap:12px;align-items:center}
+.hd-r button{background:none;border:1px solid #3b4a6e;color:#c9d1e3;border-radius:6px;padding:3px 10px;cursor:pointer;font-size:12px}
+h1{font-size:20px;letter-spacing:-.02em;margin:24px 0 4px}
+.sub{color:var(--ink2);margin:0 0 16px;font-size:13px}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:120px;cursor:pointer;text-align:left}
+.chip b{display:block;font-size:22px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.chip span{font-size:12px;color:var(--ink2)}
+.chip[aria-pressed="true"]{border-color:var(--navy);box-shadow:0 0 0 1px var(--navy)}
+.chip.red b{color:var(--red)} .chip.green b{color:var(--green)} .chip.grey b{color:var(--ink3)}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:2px}
+.seg button{border:0;background:none;padding:5px 12px;border-radius:6px;cursor:pointer;color:var(--ink2);font-weight:600;font-size:13px}
+.seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
+.bar input[type=search]{border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--card);min-width:200px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#f7f8fb;color:var(--ink2);font-weight:600;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--line2);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+td.nm{white-space:nowrap}
+.mono{font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.b-red{background:var(--red-bg);color:var(--red)} .b-green{background:var(--green-bg);color:var(--green)}
+.b-grey{background:var(--grey-bg);color:var(--ink3)} .b-amber{background:var(--amber-bg);color:var(--amber)}
+.b-blue{background:var(--blue-bg);color:var(--blue)}
+.tag{display:inline-block;font-size:11px;color:var(--ink2);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:4px}
+.hint{font-size:12.5px;line-height:1.55}
+.hint .t{font-weight:700}
+.hint.red .t{color:var(--red)} .hint.amber .t{color:var(--amber)} .hint.green .t{color:var(--green)} .hint.grey{color:var(--ink3)}
+.hint .d{color:var(--ink2)}
+.hint em{font-style:normal;font-weight:700;background:var(--lime);color:var(--lime-ink);padding:0 4px;border-radius:3px}
+.muted{color:var(--ink3)}
+.empty{padding:40px;text-align:center;color:var(--ink3)}
+.foot{font-size:12px;color:var(--ink3);margin-top:10px;line-height:1.7}
+/* 잠금 */
+#lock{min-height:100vh;display:grid;place-items:center;padding:20px}
+#lock form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px;width:100%;max-width:340px;display:grid;gap:12px}
+#lock h2{margin:0;font-size:18px}
+#lock input{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+#lock button{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:10px;font-weight:700;cursor:pointer}
+#lock .err{color:var(--red);font-size:13px;min-height:18px}
+/* 메모 */
+.memo-new{display:grid;gap:8px;padding:14px;border-bottom:1px solid var(--line)}
+.memo-new textarea{border:1px solid var(--line);border-radius:8px;padding:10px;min-height:70px;resize:vertical;width:100%}
+.memo-new .row{display:flex;gap:8px;justify-content:flex-end;align-items:center}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 14px;cursor:pointer;font-weight:600;font-size:13px}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.danger{color:var(--red);border-color:#f1c4bf}
+.memo{display:grid;grid-template-columns:auto 1fr auto;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line2);align-items:start}
+.memo:last-child{border-bottom:0}
+.memo .txt{white-space:pre-wrap;word-break:break-word;min-width:0}
+.memo.done .txt{color:var(--ink3);text-decoration:line-through}
+.memo .meta{font-size:11.5px;color:var(--ink3);margin-top:2px}
+.memo .act{display:flex;gap:6px}
+.memo input[type=checkbox]{width:18px;height:18px;margin-top:2px;accent-color:var(--navy)}
+.memo textarea{width:100%;border:1px solid var(--line);border-radius:6px;padding:6px;min-height:60px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;z-index:9}
+@media (max-width:720px){
+  .wrap{padding-inline:16px}
+  header .wrap{gap:8px;padding-block:8px}
+  .hd-r{width:100%;margin-left:0;justify-content:space-between}
+  .chip{min-width:0;flex:1 1 40%}
+  table.cardify thead{display:none}
+  table.cardify tr{display:block;border-bottom:1px solid var(--line);padding:10px 12px}
+  table.cardify td{display:block;border:0;padding:2px 0}
+  table.cardify td[data-l]::before{content:attr(data-l);color:var(--ink3);font-size:11.5px;margin-right:8px}
+  .bar input[type=search]{min-width:0;flex:1}
+}
+</style>
+</head>
+<body>
+
+<div id="lock" hidden>
+  <form id="lockf" autocomplete="off">
+    <h2>업무판</h2>
+    <input id="pw" type="password" placeholder="비밀번호" autocomplete="current-password" required>
+    <div class="err" id="lockerr"></div>
+    <button type="submit">열기</button>
+  </form>
+</div>
+
+<div id="app" hidden>
+<header>
+  <div class="wrap">
+    <div class="brand"><i></i>업무판</div>
+    <nav>
+      <button data-tab="um" aria-current="true">미매칭</button>
+      <button data-tab="hw">환수 매칭</button>
+      <button data-tab="memo">메모</button>
+    </nav>
+    <div class="hd-r"><span id="upd"></span><button id="logout" type="button">잠금</button></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- 미매칭 -->
+  <section data-view="um">
+    <h1>워크라인 자동개통 미매칭</h1>
+    <p class="sub">워크라인 [SKT] 자동 개통완료 내역의 미매칭은 고객정보를 고쳐도 목록에서 안 지워집니다. 여기서는 10분마다 그 서비스번호가 지금 워크라인에 있는지 다시 확인해 <b>매칭완료</b>로 표시합니다.</p>
+    <div class="chips" id="chips"></div>
+    <div class="bar">
+      <div class="seg" id="kindSeg">
+        <button data-k="wire" aria-pressed="true">유선</button>
+        <button data-k="mobile" aria-pressed="false">무선</button>
+        <button data-k="all" aria-pressed="false">전체</button>
+      </div>
+      <input type="search" id="q" placeholder="서비스번호·상품·접수번호 검색">
+    </div>
+    <div class="card tbl-wrap"><table class="cardify" id="umt"><thead><tr>
+      <th>상태</th><th>구분</th><th>고객명</th><th>taka 서비스번호</th><th>taka 상품</th><th>청약일</th><th>개통일</th><th>워크라인 확인 결과</th>
+    </tr></thead><tbody></tbody></table></div>
+    <div class="foot" id="umfoot"></div>
+  </section>
+
+  <!-- 환수 매칭 -->
+  <section data-view="hw" hidden>
+    <h1>환수 매칭</h1>
+    <p class="sub">1706 상부 환수와 업체 환수를 같은 접수끼리 짝지어 보는 화면입니다.</p>
+    <div class="card empty">준비 중입니다. 미매칭 화면이 자리 잡으면 이어서 만듭니다.</div>
+  </section>
+
+  <!-- 메모 -->
+  <section data-view="memo" hidden>
+    <h1>메모</h1>
+    <p class="sub">개인 메모입니다. 비밀번호를 아는 사람만 볼 수 있고, 어느 PC에서 열어도 같은 내용이 보입니다.</p>
+    <div class="card">
+      <form class="memo-new" id="memof">
+        <textarea id="memotxt" placeholder="메모 입력 (Ctrl+Enter 저장)"></textarea>
+        <div class="row"><span class="muted" id="memostat"></span><button class="btn pri" type="submit">추가</button></div>
+      </form>
+      <div class="bar" style="padding:10px 14px 0;margin:0">
+        <div class="seg" id="memoSeg">
+          <button data-m="open" aria-pressed="true">할 것</button>
+          <button data-m="done" aria-pressed="false">완료</button>
+          <button data-m="all" aria-pressed="false">전체</button>
+        </div>
+      </div>
+      <div id="memolist"></div>
+    </div>
+  </section>
+</main>
+</div>
+
+<script>
+(() => {
+  const SB = 'https://qpexfvwrlwkpjyihlnwz.supabase.co', KEY = 'sb_publishable_jHI1F0XBC9cYC1d43-MoBA_JFqLQdky';
+  const PK = 'wb_pass';
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const store = { get(k){ try{ return localStorage.getItem(k) }catch(e){ return null } }, set(k,v){ try{ localStorage.setItem(k,v) }catch(e){} }, del(k){ try{ localStorage.removeItem(k) }catch(e){} } };
+  let PASS = store.get(PK) || '';
+  const S = { um: null, umAt: null, memo: { notes: [] }, memoAt: null, kind: 'wire', filt: 'todo', q: '', mf: 'open', tab: 'um' };
+
+  async function rpc(name, body) {
+    const r = await fetch(`${SB}/rest/v1/rpc/${name}`, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const t = await r.text();
+    if (!r.ok) { let m = t; try { m = JSON.parse(t).message || t } catch(e){} throw new Error(m); }
+    return t ? JSON.parse(t) : null;
+  }
+  function toast(m) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+
+  // ---------- 잠금 ----------
+  function showLock(msg) { $('#app').hidden = true; $('#lock').hidden = false; $('#lockerr').textContent = msg || ''; setTimeout(() => $('#pw').focus(), 0); }
+  $('#lockf').addEventListener('submit', async e => {
+    e.preventDefault(); PASS = $('#pw').value; $('#lockerr').textContent = '확인 중…';
+    try { await load(); store.set(PK, PASS); $('#pw').value = ''; $('#lock').hidden = true; $('#app').hidden = false; render(); }
+    catch (err) { $('#lockerr').textContent = /denied/.test(err.message) ? '비밀번호가 맞지 않습니다.' : '불러오지 못했습니다: ' + err.message; }
+  });
+  $('#logout').onclick = () => { store.del(PK); PASS = ''; showLock(); };
+
+  async function load() {
+    const rows = await rpc('wb_get', { p_pass: PASS, p_ids: ['unmatched', 'memo'] });
+    for (const r of rows || []) {
+      if (r.id === 'unmatched') { S.um = r.data; S.umAt = r.updated_at; }
+      if (r.id === 'memo') { S.memo = r.data && Array.isArray(r.data.notes) ? r.data : { notes: [] }; S.memoAt = r.updated_at; }
+    }
+  }
+
+  // ---------- 탭 ----------
+  $$('nav button').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; try { history.replaceState(null, '', '#' + S.tab) } catch(e){} renderTabs(); });
+  function renderTabs() {
+    $$('nav button').forEach(b => b.setAttribute('aria-current', String(b.dataset.tab === S.tab)));
+    $$('[data-view]').forEach(v => v.hidden = v.dataset.view !== S.tab);
+  }
+
+  // ---------- 미매칭 ----------
+  const daysSince = d => { if (!d) return 0; const t = new Date(d.slice(0,10) + 'T00:00:00'); return Math.floor((Date.now() - t) / 864e5); };
+  const md = s => s ? s.slice(5, 10).replace('-', '/') : '';
+  function stateOf(x) {
+    if (x.nochk) return 'mob';
+    if (x.done) return (x.wl && x.wl.st && x.wl.st !== '개통완료') ? 'warn' : 'done';
+    return 'todo';
+  }
+  function hintHtml(x, bySvc) {
+    const st = stateOf(x);
+    if (st === 'mob') return `<div class="hint grey">무선은 워크라인 가입번호 칸 형식이 달라 자동 확인하지 않습니다.</div>`;
+    if (st === 'done' || st === 'warn') {
+      const w = x.wl || {};
+      const head = st === 'warn'
+        ? `<div class="hint amber"><span class="t">번호는 맞음 · 워크라인 상태 ${esc(w.st)}</span> <span class="d">개통완료 처리가 필요할 수 있습니다.</span></div>`
+        : `<div class="hint green"><span class="t">매칭완료</span> <span class="d">${esc(md(x.done))} 확인</span></div>`;
+      return head + `<div class="hint d">접수 <span class="mono">${esc(w.goods)}</span> · ${esc(w.prod)} · ${esc(w.st)}${w.gt ? ' · 개통 ' + esc(md(w.gt)) : ''}<br>${esc(w.partner)}</div>`;
+    }
+    const h = x.hint || {}; const out = [];
+    if (h.wrong) out.push(`<div class="hint red"><span class="t">번호 오입력 의심</span><br><span class="d">접수 <span class="mono">${esc(h.goods)}</span>(${esc(h.partner)})의 ${esc(h.wrong.prod)} 줄이 <span class="mono">${esc(h.wrong.join)}</span>로 입력되어 있습니다. <em class="mono">${esc(x.svc)}</em>로 고치면 됩니다.</span></div>`);
+    else if (h.goods) out.push(`<div class="hint red"><span class="t">같은 고객은 워크라인에 있음</span><br><span class="d">묶인 번호 <span class="mono">${esc(h.b)}</span>가 접수 <span class="mono">${esc(h.goods)}</span>(${esc(h.partner)})에 있습니다. 이 ${esc(x.pk || '상품')} 줄이 없거나 번호가 다릅니다.</span></div>`);
+    else if (h.b && bySvc[h.b] && !bySvc[h.b].done) out.push(`<div class="hint red"><span class="t">워크라인에 접수 자체가 없음</span><br><span class="d">묶인 번호 <span class="mono">${esc(h.b)}</span>도 워크라인에 없습니다. 누구 건인지 확인해 접수 등록이 필요합니다.</span></div>`);
+    else if (x.pk === '전화') out.push(`<div class="hint grey"><span class="t">전화 상품</span> · 워크라인에 안 넣는 상품이면 무시해도 됩니다.</div>`);
+    else out.push(`<div class="hint red"><span class="t">워크라인에 이 서비스번호 없음</span></div>`);
+    if (daysSince(x.gt) > 7) out.push(`<div class="hint grey">개통 ${daysSince(x.gt)}일 지남 · 고쳐도 워크라인이 자동으로 개통완료 처리하지 않을 수 있습니다.</div>`);
+    return out.join('');
+  }
+  function renderUm() {
+    const D = S.um;
+    if (!D) { $('#umt tbody').innerHTML = `<tr><td colspan="8" class="empty">아직 수집된 자료가 없습니다. TkeyManager가 10분마다 올립니다.</td></tr>`; $('#chips').innerHTML = ''; return; }
+    const all = D.items || [], bySvc = Object.fromEntries(all.map(x => [x.svc, x]));
+    const byKind = all.filter(x => S.kind === 'all' || x.kind === S.kind);
+    const cnt = { todo: 0, done: 0, warn: 0, mob: 0 };
+    byKind.forEach(x => cnt[stateOf(x)]++);
+    const chips = [
+      ['todo', '처리 필요', cnt.todo, 'red'],
+      ['done', '매칭완료', cnt.done + cnt.warn, 'green'],
+      ...(cnt.mob ? [['mob', '무선 · 자동확인 안 함', cnt.mob, 'grey']] : []),
+      ['all', '전체', byKind.length, ''],
+    ];
+    if (!chips.some(c => c[0] === S.filt)) S.filt = 'todo';
+    $('#chips').innerHTML = chips.map(([k, l, n, c]) => `<button class="chip ${c}" data-f="${k}" aria-pressed="${S.filt === k}"><b>${n}</b><span>${l}</span></button>`).join('');
+    $$('#chips .chip').forEach(b => b.onclick = () => { S.filt = b.dataset.f; renderUm(); });
+    const q = S.q.trim().toLowerCase();
+    let rows = byKind.filter(x => {
+      const s = stateOf(x);
+      if (S.filt === 'todo' && s !== 'todo') return false;
+      if (S.filt === 'done' && !(s === 'done' || s === 'warn')) return false;
+      if (S.filt === 'mob' && s !== 'mob') return false;
+      if (!q) return true;
+      return [x.svc, x.prod, x.wl && x.wl.goods, x.hint && x.hint.goods, x.wl && x.wl.partner, x.hint && x.hint.partner].join(' ').toLowerCase().includes(q);
+    });
+    const ord = { todo: 0, warn: 1, done: 2, mob: 3 };
+    rows.sort((a, b) => ord[stateOf(a)] - ord[stateOf(b)] || (b.gt || '').localeCompare(a.gt || ''));
+    const badge = { todo: '<span class="badge b-red">처리 필요</span>', done: '<span class="badge b-green">매칭완료</span>', warn: '<span class="badge b-amber">상태 확인</span>', mob: '<span class="badge b-grey">무선</span>' };
+    $('#umt tbody').innerHTML = rows.length ? rows.map(x => `<tr>
+      <td>${badge[stateOf(x)]}</td>
+      <td data-l="구분">${x.kind === 'wire' ? '유선' : '무선'}${x.pk ? `<span class="tag">${esc(x.pk)}</span>` : ''}</td>
+      <td class="nm" data-l="고객명">${esc(x.name)}</td>
+      <td class="num mono" data-l="서비스번호">${esc(x.svc)}</td>
+      <td data-l="상품">${esc(x.prod)}</td>
+      <td class="num" data-l="청약">${esc((x.appl || '').slice(0, 10))}</td>
+      <td class="num" data-l="개통">${esc(x.gt)}</td>
+      <td>${hintHtml(x, bySvc)}</td></tr>`).join('')
+      : `<tr><td colspan="8" class="empty">${S.filt === 'todo' ? '처리할 미매칭이 없습니다.' : '해당하는 건이 없습니다.'}</td></tr>`;
+    $('#umfoot').innerHTML = `워크라인 확인 ${esc(D.at)} · 처리일 ${esc(D.from)} ~ ${esc(D.to)}의 미매칭 ${D.n}건 기준 · 10분마다 갱신<br>워크라인 미매칭 목록에서 빠진 건은 여기서도 사라집니다. 매칭완료 = 지금 워크라인 고객정보에 그 서비스번호가 있음.`;
+    $('#upd').textContent = '갱신 ' + (D.at || '').slice(5).replace('-', '/');
+  }
+  $$('#kindSeg button').forEach(b => b.onclick = () => { S.kind = b.dataset.k; $$('#kindSeg button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderUm(); });
+  $('#q').addEventListener('input', e => { S.q = e.target.value; renderUm(); });
+
+  // ---------- 메모 ----------
+  let editing = null, confirmDel = null, saving = false;
+  const nowIso = () => new Date().toISOString();
+  const fmt = iso => { const d = new Date(iso); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  async function saveMemo(mut) {
+    if (saving) return false; saving = true; $('#memostat').textContent = '저장 중…';
+    const before = JSON.parse(JSON.stringify(S.memo));
+    mut(S.memo); renderMemo();
+    try {
+      S.memoAt = await rpc('wb_save', { p_pass: PASS, p_id: 'memo', p_data: S.memo, p_base: S.memoAt });
+      $('#memostat').textContent = '저장됨'; return true;
+    } catch (e) {
+      S.memo = before;
+      if (/conflict/.test(e.message)) { await load(); toast('다른 곳에서 먼저 고쳐서 새로 불러왔습니다. 다시 해 주세요.'); }
+      else toast('저장 실패: ' + e.message);
+      $('#memostat').textContent = ''; renderMemo(); return false;
+    } finally { saving = false; }
+  }
+  $('#memof').addEventListener('submit', async e => {
+    e.preventDefault(); const t = $('#memotxt').value.trim(); if (!t) return;
+    const ok = await saveMemo(m => m.notes.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t, c: nowIso(), u: nowIso(), d: null }));
+    if (ok) $('#memotxt').value = '';
+  });
+  $('#memotxt').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('#memof').requestSubmit(); });
+  $$('#memoSeg button').forEach(b => b.onclick = () => { S.mf = b.dataset.m; $$('#memoSeg button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderMemo(); });
+  function renderMemo() {
+    const ns = (S.memo.notes || []).filter(n => S.mf === 'all' || (S.mf === 'done' ? n.d : !n.d));
+    $('#memolist').innerHTML = ns.length ? ns.map(n => `<div class="memo ${n.d ? 'done' : ''}" data-id="${esc(n.id)}">
+      <input type="checkbox" ${n.d ? 'checked' : ''} aria-label="완료">
+      <div style="min-width:0">${editing === n.id ? `<textarea>${esc(n.t)}</textarea>` : `<div class="txt">${esc(n.t)}</div>`}
+        <div class="meta">${fmt(n.c)}${n.u && n.u !== n.c ? ' · 수정 ' + fmt(n.u) : ''}${n.d ? ' · 완료 ' + fmt(n.d) : ''}</div></div>
+      <div class="act">${editing === n.id ? `<button class="btn pri" data-a="save">저장</button><button class="btn" data-a="cancel">취소</button>`
+        : confirmDel === n.id ? `<button class="btn danger" data-a="del2">삭제 확인</button><button class="btn" data-a="cancel">취소</button>`
+        : `<button class="btn" data-a="edit">수정</button><button class="btn danger" data-a="del">삭제</button>`}</div></div>`).join('')
+      : `<div class="empty">${S.mf === 'done' ? '완료한 메모가 없습니다.' : '메모가 없습니다.'}</div>`;
+  }
+  $('#memolist').addEventListener('click', async e => {
+    const row = e.target.closest('.memo'); if (!row) return; const id = row.dataset.id;
+    const find = m => m.notes.find(n => n.id === id);
+    if (e.target.matches('input[type=checkbox]')) { await saveMemo(m => { const n = find(m); n.d = n.d ? null : nowIso(); }); return; }
+    const a = e.target.dataset.a; if (!a) return;
+    if (a === 'edit') { editing = id; confirmDel = null; renderMemo(); row.querySelector('textarea')?.focus(); }
+    else if (a === 'cancel') { editing = null; confirmDel = null; renderMemo(); }
+    else if (a === 'save') { const t = row.querySelector('textarea').value.trim(); if (!t) return; editing = null; await saveMemo(m => { const n = find(m); n.t = t; n.u = nowIso(); }); }
+    else if (a === 'del') { confirmDel = id; editing = null; renderMemo(); }
+    else if (a === 'del2') { confirmDel = null; await saveMemo(m => { m.notes = m.notes.filter(n => n.id !== id); }); }
+  });
+
+  function render() { renderTabs(); renderUm(); renderMemo(); }
+
+  // ---------- 시작 ----------
+  const h = (location.hash || '').slice(1); if (['um', 'hw', 'memo'].includes(h)) S.tab = h;
+  if (!PASS) showLock();
+  else load().then(() => { $('#app').hidden = false; render(); }).catch(e => { if (/denied/.test(e.message)) { store.del(PK); showLock('비밀번호가 바뀌었습니다. 다시 입력해 주세요.'); } else { $('#app').hidden = false; render(); toast('불러오기 실패: ' + e.message); } });
+  // 1분마다 새로고침(메모 편집 중엔 미매칭만 다시 그림)
+  setInterval(async () => {
+    if (!PASS || document.hidden || saving) return;
+    try { const keepMemo = editing || $('#memotxt').value; const m = S.memo, ma = S.memoAt; await load(); if (keepMemo) { S.memo = m; S.memoAt = ma; } renderUm(); if (!keepMemo) renderMemo(); } catch (e) {}
+  }, 60000);
+})();
+</script>
+</body>
+</html>
