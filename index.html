@@ -48,6 +48,8 @@ tr.fin td{background:#fafbfc} tr.fin td:not(:first-child):not(:last-child){color
 .seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:2px}
 .seg button{border:0;background:none;padding:5px 12px;border-radius:6px;cursor:pointer;color:var(--ink2);font-weight:600;font-size:13px}
 .seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
+.dr{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2)}
+.dr input{border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:var(--card)}
 .bar input[type=search]{border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--card);min-width:200px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px}
 .tbl-wrap{overflow-x:auto}
@@ -145,6 +147,8 @@ td.nm{white-space:nowrap}
         <button data-k="mobile" aria-pressed="false">무선</button>
         <button data-k="all" aria-pressed="false">전체</button>
       </div>
+      <label class="dr">처리일 <input type="date" id="df"> ~ <input type="date" id="dt"></label>
+      <button class="btn" id="d7" type="button">최근 7일</button>
       <input type="search" id="q" placeholder="서비스번호·상품·고객번호 검색">
     </div>
     <div class="card tbl-wrap"><table class="cardify" id="umt"><thead><tr>
@@ -261,7 +265,7 @@ td.nm{white-space:nowrap}
     const D = S.um;
     if (!D) { $('#umt tbody').innerHTML = `<tr><td colspan="14" class="empty">아직 수집된 자료가 없습니다. TkeyManager가 10분마다 올립니다.</td></tr>`; $('#sum').innerHTML = ''; return; }
     const all = D.items || [], bySvc = Object.fromEntries(all.map(x => [x.svc, x]));
-    const byKind = all.filter(x => S.kind === 'all' || x.kind === S.kind);
+    const byKind = all.filter(x => (S.kind === 'all' || x.kind === S.kind) && (!S.df || (x.proc || '').slice(0, 10) >= S.df) && (!S.dt || (x.proc || '').slice(0, 10) <= S.dt));
     const fin = x => { const s = stateOf(x); return s === 'done' || s === 'warn'; };
     const nTodo = byKind.filter(x => stateOf(x) === 'todo').length, nFin = byKind.filter(fin).length, nMob = byKind.filter(x => stateOf(x) === 'mob').length;
     $('#sum').innerHTML = `<span class="r"><b>${nTodo}</b>처리 필요</span><span class="g"><b>${nFin}</b>처리완료</span>${nMob ? `<span><b>${nMob}</b>무선(자동 확인 안 함)</span>` : ''}`;
@@ -288,11 +292,17 @@ td.nm{white-space:nowrap}
       <td class="num" data-l="우리 개통일">${w ? dcell(w.gt, x.gt) : dash}</td>
       <td class="res">${hintHtml(x, bySvc)}</td></tr>`; }).join('')
       : `<tr><td colspan="14" class="empty">${q ? '해당하는 건이 없습니다.' : '미매칭이 없습니다.'}</td></tr>`;
-    $('#umfoot').innerHTML = `워크라인 확인 ${esc(D.at)} · 처리일 ${esc(D.from)} ~ ${esc(D.to)}의 미매칭 ${D.n}건 기준 · 10분마다 갱신<br>처리완료 = 워크라인 미매칭에는 남아 있지만, 그 서비스번호가 지금 워크라인 고객정보에 들어가 있음. 고객번호는 워크라인 고객관리 검색에서 "고객번호"를 골라 찾을 수 있습니다.`;
+    $('#umfoot').innerHTML = `워크라인 확인 ${esc(D.at)} · 10분마다 갱신 · 처리일은 최근 45일(${esc(D.from)}부터)까지 고를 수 있습니다. 기본은 워크라인 화면처럼 최근 7일<br>처리완료 = 워크라인 미매칭에는 남아 있지만, 그 서비스번호가 지금 워크라인 고객정보에 들어가 있음. 고객번호는 워크라인 고객관리 검색에서 "고객번호"를 골라 찾을 수 있습니다.`;
     $('#upd').textContent = '갱신 ' + (D.at || '').slice(5).replace('-', '/');
   }
   $$('#kindSeg button').forEach(b => b.onclick = () => { S.kind = b.dataset.k; $$('#kindSeg button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderUm(); });
   $('#q').addEventListener('input', e => { S.q = e.target.value; renderUm(); });
+  const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  function last7() { const t = new Date(); const f = new Date(t); f.setDate(t.getDate() - 6); S.df = ymd(f); S.dt = ymd(t); $('#df').value = S.df; $('#dt').value = S.dt; }
+  last7();
+  $('#df').addEventListener('change', e => { S.df = e.target.value; renderUm(); });
+  $('#dt').addEventListener('change', e => { S.dt = e.target.value; renderUm(); });
+  $('#d7').onclick = () => { last7(); renderUm(); };
 
   // ---------- 메모 ----------
   let editing = null, confirmDel = null, saving = false;
