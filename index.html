@@ -20,7 +20,7 @@
 html{scrollbar-gutter:stable}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Pretendard,-apple-system,"Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased}
 button,input,textarea,select{font:inherit;color:inherit}
-.wrap{max-width:1280px;margin:0 auto;padding-inline:20px;padding-block:0 48px}
+.wrap{max-width:1680px;margin:0 auto;padding-inline:20px;padding-block:0 48px}
 header{background:var(--navy);color:#fff}
 header .wrap{display:flex;align-items:center;gap:20px;min-height:56px;padding-block:0;flex-wrap:wrap}
 .brand{font-weight:800;font-size:17px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
@@ -36,6 +36,8 @@ h1{font-size:20px;letter-spacing:-.02em;margin:24px 0 4px}
 .sum{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap;margin:0 0 12px;font-size:13px;color:var(--ink2)}
 .sum b{font-size:20px;font-variant-numeric:tabular-nums;margin-right:4px}
 .sum .r b{color:var(--red)} .sum .g b{color:var(--green)}
+#umt{min-width:1240px} #umt td.res{min-width:260px;max-width:360px} #umt th,#umt td{padding-left:9px;padding-right:9px}
+.none{color:var(--red);font-weight:600} .neq{color:var(--red);font-weight:700} .tm{font-size:11px;color:var(--ink3)}
 tr.fin td{background:#fafbfc} tr.fin td:not(:first-child):not(:last-child){color:var(--ink3)}
 .chip{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:120px;cursor:pointer;text-align:left}
 .chip b{display:block;font-size:22px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
@@ -97,6 +99,8 @@ td.nm{white-space:nowrap}
   header .wrap{gap:8px;padding-block:8px}
   .hd-r{width:100%;margin-left:0;justify-content:space-between}
   .chip{min-width:0;flex:1 1 40%}
+  #umt{min-width:0}
+  #umt td.res{min-width:0;max-width:none}
   table.cardify thead{display:none}
   table.cardify tr{display:block;border-bottom:1px solid var(--line);padding:10px 12px}
   table.cardify td{display:block;border:0;padding:2px 0}
@@ -144,7 +148,7 @@ td.nm{white-space:nowrap}
       <input type="search" id="q" placeholder="서비스번호·상품·고객번호 검색">
     </div>
     <div class="card tbl-wrap"><table class="cardify" id="umt"><thead><tr>
-      <th>상태</th><th>구분</th><th>고객명</th><th>Tkey 서비스번호</th><th>Tkey 상품</th><th>청약일</th><th>개통일</th><th>워크라인 확인 결과</th>
+      <th>상태</th><th>No</th><th>처리시각</th><th>구분</th><th>고객명</th><th>Tkey 서비스번호</th><th>우리 서비스번호</th><th>Tkey 상품</th><th>우리 상품</th><th>Tkey 청약일</th><th>우리 유치일</th><th>Tkey 개통일</th><th>우리 개통일</th><th>확인 결과</th>
     </tr></thead><tbody></tbody></table></div>
     <div class="foot" id="umfoot"></div>
   </section>
@@ -225,6 +229,7 @@ td.nm{white-space:nowrap}
   const md = s => s ? s.slice(5, 10).replace('-', '/') : '';
   function stateOf(x) {
     if (x.nochk) return 'mob';
+    if (x.pdiff) return 'todo';
     if (x.done) return (x.wl && x.wl.st && x.wl.st !== '개통완료') ? 'warn' : 'done';
     return 'todo';
   }
@@ -238,6 +243,12 @@ td.nm{white-space:nowrap}
       return head + `<div class="hint d">고객번호 <span class="mono">${esc(w.goods)}</span> · ${esc(w.prod)} · ${esc(w.st)}${w.gt ? ' · 개통 ' + esc(md(w.gt)) : ''}<br>${esc(w.partner)}</div>`;
     }
     const h = x.hint || {}; const out = [];
+    if (x.pdiff) {
+      const w = x.wl || {};
+      out.push(`<div class="hint red"><span class="t">상품 다름 (${x.pdiff === '종류' ? '상품 종류' : '등급'})</span><br><span class="d">번호는 고객번호 <span class="mono">${esc(w.goods)}</span>(${esc(w.partner)})에 있지만, Tkey는 ${esc(x.prod)} · 워크라인은 ${esc(((w.prod || '') + ' ' + (w.opt || '')).trim())}입니다. 워크라인 상품을 확인해 주세요.</span></div>`);
+      if (daysSince(x.gt) > 7) out.push(`<div class="hint grey">개통 ${daysSince(x.gt)}일 지남 · 고쳐도 워크라인이 자동으로 개통완료 처리하지 않을 수 있습니다.</div>`);
+      return out.join('');
+    }
     if (h.wrong) out.push(`<div class="hint red"><span class="t">번호 오입력 의심</span><br><span class="d">고객번호 <span class="mono">${esc(h.goods)}</span>(${esc(h.partner)})의 ${esc(h.wrong.prod)} 줄이 <span class="mono">${esc(h.wrong.join)}</span>로 입력되어 있습니다. <em class="mono">${esc(x.svc)}</em>로 고치면 됩니다.</span></div>`);
     else if (h.goods) out.push(`<div class="hint red"><span class="t">같은 고객은 워크라인에 있음</span><br><span class="d">묶인 번호 <span class="mono">${esc(h.b)}</span>가 고객번호 <span class="mono">${esc(h.goods)}</span>(${esc(h.partner)})에 있습니다. 이 ${esc(x.pk || '상품')} 줄이 없거나 번호가 다릅니다.</span></div>`);
     else if (h.b && bySvc[h.b] && !bySvc[h.b].done) out.push(`<div class="hint red"><span class="t">워크라인에 접수 자체가 없음</span><br><span class="d">묶인 번호 <span class="mono">${esc(h.b)}</span>도 워크라인에 없습니다. 누구 건인지 확인해 접수 등록이 필요합니다.</span></div>`);
@@ -248,7 +259,7 @@ td.nm{white-space:nowrap}
   }
   function renderUm() {
     const D = S.um;
-    if (!D) { $('#umt tbody').innerHTML = `<tr><td colspan="8" class="empty">아직 수집된 자료가 없습니다. TkeyManager가 10분마다 올립니다.</td></tr>`; $('#sum').innerHTML = ''; return; }
+    if (!D) { $('#umt tbody').innerHTML = `<tr><td colspan="14" class="empty">아직 수집된 자료가 없습니다. TkeyManager가 10분마다 올립니다.</td></tr>`; $('#sum').innerHTML = ''; return; }
     const all = D.items || [], bySvc = Object.fromEntries(all.map(x => [x.svc, x]));
     const byKind = all.filter(x => S.kind === 'all' || x.kind === S.kind);
     const fin = x => { const s = stateOf(x); return s === 'done' || s === 'warn'; };
@@ -259,16 +270,24 @@ td.nm{white-space:nowrap}
     const ord = { todo: 0, mob: 1, warn: 2, done: 2 };
     rows.sort((a, b) => ord[stateOf(a)] - ord[stateOf(b)] || (fin(a) ? (b.done || '').localeCompare(a.done || '') : 0) || (b.gt || '').localeCompare(a.gt || ''));
     const badge = { todo: '<span class="badge b-red">처리 필요</span>', done: '<span class="badge b-green">처리완료</span>', warn: '<span class="badge b-green">처리완료</span>', mob: '<span class="badge b-grey">무선</span>' };
-    $('#umt tbody').innerHTML = rows.length ? rows.map(x => `<tr class="${fin(x) ? 'fin' : ''}">
+    const dash = '<span class="muted">-</span>';
+    const dcell = (ours, tk) => { if (!ours) return dash; const o = String(ours).slice(0, 10); return esc(o) + (tk && o !== String(tk).slice(0, 10) ? ' <span class="neq" title="Tkey와 다름">≠</span>' : ''); };
+    $('#umt tbody').innerHTML = rows.length ? rows.map((x, i) => { const w = x.wl || null; return `<tr class="${fin(x) ? 'fin' : ''}">
       <td>${badge[stateOf(x)]}</td>
-      <td data-l="구분">${x.kind === 'wire' ? '유선' : '무선'}${x.pk ? `<span class="tag">${esc(x.pk)}</span>` : ''}</td>
+      <td class="num muted" data-l="No">${i + 1}</td>
+      <td class="num" data-l="처리시각">${esc(x.proc)}</td>
+      <td data-l="구분">${x.kind === 'wire' ? '유선' : '무선'}</td>
       <td class="nm" data-l="고객명">${esc(x.name)}</td>
-      <td class="num mono" data-l="서비스번호">${esc(x.svc)}</td>
-      <td data-l="상품">${esc(x.prod)}</td>
-      <td class="num" data-l="청약">${esc((x.appl || '').slice(0, 10))}</td>
-      <td class="num" data-l="개통">${esc(x.gt)}</td>
-      <td>${hintHtml(x, bySvc)}</td></tr>`).join('')
-      : `<tr><td colspan="8" class="empty">${q ? '해당하는 건이 없습니다.' : '미매칭이 없습니다.'}</td></tr>`;
+      <td class="num mono" data-l="Tkey 서비스번호">${esc(x.svc)}</td>
+      <td class="num mono" data-l="우리 서비스번호">${w ? esc(w.join) : (x.nochk ? dash : '<span class="none">없음</span>')}</td>
+      <td data-l="Tkey 상품">${esc(x.prod)}</td>
+      <td data-l="우리 상품">${w ? esc(((w.prod || '') + ' ' + (w.opt || '')).trim()) + (x.pdiff ? ' <span class="neq" title="Tkey와 다름">≠</span>' : '') : dash}</td>
+      <td class="num" data-l="Tkey 청약일">${esc((x.appl || '').slice(0, 10))}<div class="tm">${esc((x.appl || '').slice(11, 16))}</div></td>
+      <td class="num" data-l="우리 유치일">${w ? dcell(w.yuchi, x.appl) : dash}</td>
+      <td class="num" data-l="Tkey 개통일">${esc(x.gt)}</td>
+      <td class="num" data-l="우리 개통일">${w ? dcell(w.gt, x.gt) : dash}</td>
+      <td class="res">${hintHtml(x, bySvc)}</td></tr>`; }).join('')
+      : `<tr><td colspan="14" class="empty">${q ? '해당하는 건이 없습니다.' : '미매칭이 없습니다.'}</td></tr>`;
     $('#umfoot').innerHTML = `워크라인 확인 ${esc(D.at)} · 처리일 ${esc(D.from)} ~ ${esc(D.to)}의 미매칭 ${D.n}건 기준 · 10분마다 갱신<br>처리완료 = 워크라인 미매칭에는 남아 있지만, 그 서비스번호가 지금 워크라인 고객정보에 들어가 있음. 고객번호는 워크라인 고객관리 검색에서 "고객번호"를 골라 찾을 수 있습니다.`;
     $('#upd').textContent = '갱신 ' + (D.at || '').slice(5).replace('-', '/');
   }
