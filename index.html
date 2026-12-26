@@ -270,7 +270,7 @@ td.nm{white-space:nowrap}
     const nTodo = byKind.filter(x => stateOf(x) === 'todo').length, nFin = byKind.filter(fin).length, nMob = byKind.filter(x => stateOf(x) === 'mob').length;
     $('#sum').innerHTML = `<span class="r"><b>${nTodo}</b>처리 필요</span><span class="g"><b>${nFin}</b>처리완료</span>${nMob ? `<span><b>${nMob}</b>무선(자동 확인 안 함)</span>` : ''}`;
     const q = S.q.trim().toLowerCase();
-    let rows = byKind.filter(x => !q || [x.svc, x.prod, x.wl && x.wl.goods, x.hint && x.hint.goods, x.wl && x.wl.partner, x.hint && x.hint.partner].join(' ').toLowerCase().includes(q));
+    let rows = byKind.filter(x => !q || [x.svc, x.prod, x.plan, x.wl && x.wl.goods, x.hint && x.hint.goods, x.wl && x.wl.partner, x.hint && x.hint.partner].join(' ').toLowerCase().includes(q));
     const ord = { todo: 0, mob: 1, warn: 2, done: 2 };
     rows.sort((a, b) => ord[stateOf(a)] - ord[stateOf(b)] || (fin(a) ? (b.done || '').localeCompare(a.done || '') : 0) || (b.gt || '').localeCompare(a.gt || ''));
     const badge = { todo: '<span class="badge b-red">처리 필요</span>', done: '<span class="badge b-green">처리완료</span>', warn: '<span class="badge b-green">처리완료</span>', mob: '<span class="badge b-grey">무선</span>' };
@@ -280,11 +280,11 @@ td.nm{white-space:nowrap}
       <td>${badge[stateOf(x)]}</td>
       <td class="num muted" data-l="No">${i + 1}</td>
       <td class="num" data-l="처리시각">${esc(x.proc)}</td>
-      <td data-l="구분">${x.kind === 'wire' ? '유선' : '무선'}</td>
+      <td data-l="구분">${x.kind === 'wire' ? '유선' : '무선'}${x.ch ? `<div class="tm">${esc(x.ch === '특판2' ? '특판2(1702)' : x.ch)}</div>` : ''}</td>
       <td class="nm" data-l="고객명">${esc(x.name)}</td>
       <td class="num mono" data-l="Tkey 서비스번호">${esc(x.svc)}</td>
       <td class="num mono" data-l="우리 서비스번호">${w ? esc(w.join) : (x.nochk ? dash : '<span class="none">없음</span>')}</td>
-      <td data-l="Tkey 상품">${esc(x.prod)}</td>
+      <td data-l="Tkey 상품">${x.plan ? esc(x.plan) + `<div class="tm">워크라인 표기: ${esc(x.prod)}</div>` : (x.kind === 'mobile' ? `<span class="muted">${esc(x.prod)}</span><div class="tm">티키에서 요금제 못 찾음</div>` : esc(x.prod))}</td>
       <td data-l="우리 상품">${w ? esc(((w.prod || '') + ' ' + (w.opt || '')).trim()) + (x.pdiff ? ' <span class="neq" title="Tkey와 다름">≠</span>' : '') : dash}</td>
       <td class="num" data-l="Tkey 청약일">${esc((x.appl || '').slice(0, 10))}<div class="tm">${esc((x.appl || '').slice(11, 16))}</div></td>
       <td class="num" data-l="우리 유치일">${w ? dcell(w.yuchi, x.appl) : dash}</td>
