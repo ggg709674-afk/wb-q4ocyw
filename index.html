@@ -124,6 +124,32 @@ td.nm{white-space:nowrap}
   table.cardify td[data-l]::before{content:attr(data-l);color:var(--ink3);font-size:11.5px;margin-right:8px}
   .bar input[type=search]{min-width:0;flex:1}
 }
+/* 12/27 깔끔한 표(Supabase 느낌): 흰 바탕·옅은 줄선·배경 없는 머리줄·점+글자 상태 */
+body{background:#fff}
+h1{font-size:19px;margin:22px 0 2px}
+.sub{color:var(--ink3);font-size:12.5px;margin:0 0 14px}
+.sum{gap:16px;margin:0 0 10px}
+.sum b{font-size:17px}
+.grid{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.grid .tb{background:#fafbfc;border-bottom:1px solid var(--line);padding:8px 10px;margin:0;gap:6px}
+.tb .seg{border-color:#dfe3e9;border-radius:6px;padding:2px;background:#fff}
+.tb .seg button{padding:4px 10px;border-radius:4px;font-weight:500;color:var(--ink2);font-size:12.5px}
+.tb .seg button[aria-pressed="true"]{background:#eef0f3;color:var(--ink);font-weight:650}
+.tb .dr{font-size:12.5px;color:var(--ink3)}
+.tb .dr input,.tb input[type=search]{height:30px;border:1px solid #dfe3e9;border-radius:6px;padding:0 8px;background:#fff;font-size:12.5px}
+.tb input[type=search]{min-width:240px}
+.grid .tbl-wrap{border:0;border-radius:0}
+#umt th{background:#fff;color:var(--ink2);font-weight:500;font-size:12.5px;padding:11px 6px;border-bottom:1px solid var(--line)}
+#umt td{padding:12px 6px;border-bottom:1px solid #eef0f3;color:var(--ink)}
+#umt tbody tr.row:hover td{background:#fafbfc}
+#umt tbody tr.row.open td{background:#f6f8fb}
+#umt tr.det td{background:#fafbfc;text-align:left;padding:12px 18px}
+tr.fin td{background:transparent}
+.badge{background:none!important;padding:0;font-weight:600;font-size:12.5px;display:inline-flex;align-items:center;gap:6px}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.rs{font-weight:500}
+.src{font-size:10.5px;color:var(--ink3);border:1px solid var(--line);border-radius:3px;padding:0 3px;margin-left:3px}
+@media (max-width:720px){ .tb input[type=search]{min-width:0;flex:1 1 100%} .grid{border-radius:6px} #umt,#umt tbody{display:block;width:100%} #umt colgroup{display:none} #umt td{padding:2px 0;border-bottom:0;width:auto;white-space:normal} #umt tbody tr.row{padding:12px} #umt tr.det td{padding:8px 12px 12px} }
 </style>
 </head>
 <body>
@@ -156,7 +182,8 @@ td.nm{white-space:nowrap}
     <h1>워크라인 자동개통 미매칭</h1>
     <p class="sub">워크라인 [SKT] 자동 개통완료 내역의 미매칭은 고객정보를 고쳐도 목록에서 안 지워집니다. 여기서는 10분마다 그 서비스번호가 지금 워크라인에 있는지 다시 확인해, 고쳐진 건은 <b>처리완료</b>로 바꿔 보여 줍니다.</p>
     <div class="sum" id="sum"></div>
-    <div class="bar">
+    <div class="grid">
+    <div class="bar tb">
       <div class="seg" id="kindSeg">
         <button data-k="wire" aria-pressed="true">유선</button>
         <button data-k="mobile" aria-pressed="false">무선</button>
@@ -174,6 +201,7 @@ td.nm{white-space:nowrap}
     <div class="card tbl-wrap"><table class="cardify" id="umt"><colgroup><col style="width:76px"><col style="width:36px"><col style="width:96px"><col style="width:44px"><col style="width:64px"><col style="width:104px"><col style="width:104px"><col style="width:130px"><col style="width:130px"><col style="width:70px"><col style="width:70px"><col style="width:70px"><col style="width:70px"><col></colgroup><thead><tr>
       <th>상태</th><th>No</th><th>처리시각</th><th>구분</th><th>고객명</th><th>Tkey 서비스번호</th><th>우리 서비스번호</th><th>Tkey 상품</th><th>우리 상품</th><th>Tkey 청약일</th><th>우리 유치일</th><th>Tkey 개통일</th><th>우리 개통일</th><th>확인 결과</th>
     </tr></thead><tbody></tbody></table></div>
+    </div>
     <div class="foot" id="umfoot"></div>
   </section>
 
@@ -234,9 +262,10 @@ td.nm{white-space:nowrap}
   $('#logout').onclick = () => { store.del(PK); PASS = ''; showLock(); };
 
   async function load() {
-    const rows = await rpc('wb_get', { p_pass: PASS, p_ids: ['unmatched', 'memo'] });
+    const rows = await rpc('wb_get', { p_pass: PASS, p_ids: ['unmatched', 'own', 'memo'] });
     for (const r of rows || []) {
       if (r.id === 'unmatched') { S.um = r.data; S.umAt = r.updated_at; }
+      if (r.id === 'own') S.own = r.data;
       if (r.id === 'memo') { S.memo = r.data && Array.isArray(r.data.notes) ? r.data : { notes: [] }; S.memoAt = r.updated_at; }
     }
   }
@@ -269,7 +298,11 @@ td.nm{white-space:nowrap}
     const h = x.hint || {}; const out = [];
     if (x.pdiff) {
       const w = x.wl || {};
-      out.push(`<div class="hint red"><span class="t">상품 다름 (${x.pdiff === '종류' ? '상품 종류' : '등급'})</span><br><span class="d">번호는 고객번호 <span class="mono">${esc(w.goods)}</span>(${esc(w.partner)})에 있지만, Tkey는 ${esc(x.prod)} · 워크라인은 ${esc(((w.prod || '') + ' ' + (w.opt || '')).trim())}입니다. 워크라인 상품을 확인해 주세요.</span></div>`);
+      const ours = esc(((w.prod || '') + ' ' + (w.opt || '')).trim());
+      if (x.pdiff === '업셀') out.push(`<div class="hint red"><span class="t">업셀링 기록 없음</span><br><span class="d">Tkey는 ${esc(x.prod)}(으)로 올라가 있는데, 워크라인은 ${ours}이고 정산에 '업셀링/전환' 줄이 없습니다. 고객번호 <span class="mono">${esc(w.goods)}</span>(${esc(w.partner)}) — 업셀링 등록이 빠졌는지, 처음 상품을 잘못 넣었는지 확인해 주세요.</span></div>`);
+      else if (x.pdiff === '등급' && x.own) out.push(`<div class="hint red"><span class="t">개통 후 하향 의심</span><br><span class="d">워크라인은 ${ours}인데 지금 Tkey는 ${esc(x.prod)}입니다. 개통 때는 맞았다가 나중에 Tkey 상품이 내려간 건일 수 있습니다(워크라인 자동매칭은 개통 후 7일만 봐서 못 잡음). 고객번호 <span class="mono">${esc(w.goods)}</span>(${esc(w.partner)})</span></div>`);
+      else out.push(`<div class="hint red"><span class="t">${esc(pdLabel(x))}</span><br><span class="d">번호는 고객번호 <span class="mono">${esc(w.goods)}</span>(${esc(w.partner)})에 있지만, Tkey는 ${esc(x.prod)} · 워크라인은 ${ours}입니다. 워크라인 상품을 확인해 주세요.</span></div>`);
+      if (x.own) out.push(`<div class="hint grey">워크라인 미매칭 목록에는 없고, 업무판이 Tkey 개통과 워크라인 접수를 직접 맞춰 보고 찾은 건입니다.</div>`);
       if (daysSince(x.gt) > 7) out.push(`<div class="hint grey">개통 ${daysSince(x.gt)}일 지남 · 고쳐도 워크라인이 자동으로 개통완료 처리하지 않을 수 있습니다.</div>`);
       return out.join('');
     }
@@ -281,13 +314,18 @@ td.nm{white-space:nowrap}
     if (daysSince(x.gt) > 7) out.push(`<div class="hint grey">개통 ${daysSince(x.gt)}일 지남 · 고쳐도 워크라인이 자동으로 개통완료 처리하지 않을 수 있습니다.</div>`);
     return out.join('');
   }
+  function pdLabel(x) {
+    if (x.pdiff === '업셀') return '업셀링 기록 없음';
+    if (x.pdiff === '등급') return x.own ? '개통 후 하향 의심' : '상품 등급 다름';
+    return '상품 종류 다름';
+  }
   function shortRes(x, bySvc) {
     const st = stateOf(x), w = x.wl || {}, h = x.hint || {};
     const old = daysSince(x.gt) > 7 ? ` <span class="sm">· 개통 ${daysSince(x.gt)}일 지남</span>` : '';
     if (st === 'mob') return `<span class="rs grey">무선 · 자동 확인 안 함</span>`;
     if (st === 'warn') return `<span class="rs amber">처리완료 · 워크라인 상태 ${esc(w.st)} 확인</span>`;
     if (st === 'done') return `<span class="rs green">처리완료 ${esc(md(x.done))} <span class="sm">· 고객번호 ${esc(w.goods)}</span></span>`;
-    if (x.pdiff) return `<span class="rs red">상품 다름 <span class="sm">· Tkey ${esc(x.prod)} / 우리 ${esc(((w.prod || '') + ' ' + (w.opt || '')).trim())}</span></span>${old}`;
+    if (x.pdiff) return `<span class="rs red">${esc(pdLabel(x))} <span class="sm">· Tkey ${esc(x.prod)} / 우리 ${esc(((w.prod || '') + ' ' + (w.opt || '')).trim())}</span></span>${old}`;
     if (h.wrong) return `<span class="rs red">번호 오입력 <span class="sm">· ${esc(h.wrong.join)} → ${esc(x.svc)} (고객번호 ${esc(h.goods)})</span></span>`;
     if (h.goods) return `<span class="rs red">같은 고객 있음 <span class="sm">· 고객번호 ${esc(h.goods)}, ${esc(x.pk || '상품')} 줄 없음</span></span>`;
     if (h.b && bySvc[h.b] && !bySvc[h.b].done) return `<span class="rs red">접수 없음 <span class="sm">· 짝 번호 ${esc(h.b)}도 없음</span></span>${old}`;
@@ -297,7 +335,11 @@ td.nm{white-space:nowrap}
   function renderUm() {
     const D = S.um;
     if (!D) { $('#umt tbody').innerHTML = `<tr><td colspan="14" class="empty">아직 수집된 자료가 없습니다. TkeyManager가 10분마다 올립니다.</td></tr>`; $('#sum').innerHTML = ''; return; }
-    const all = D.items || [], bySvc = Object.fromEntries(all.map(x => [x.svc, x]));
+    const base = D.items || [], seenSv = new Set(base.map(x => x.svc));
+    // 워크라인 미매칭에는 없지만 업무판이 직접 찾은 상품 다름(개통 후 하향·종류 다름·업셀링 기록 없음) — 12/27
+    const extra = ((S.own && S.own.items) || []).filter(x => x.kind === 'wire' && x.wl && (x.pdiff || x.pdw) && !seenSv.has(x.svc))
+      .map(x => Object.assign({}, x, { proc: x.first || '', own: 1 }));
+    const all = base.concat(extra), bySvc = Object.fromEntries(all.map(x => [x.svc, x]));
     const byKind = all.filter(x => (S.kind === 'all' || x.kind === S.kind) && (!S.df || (x.proc || '').slice(0, 10) >= S.df) && (!S.dt || (x.proc || '').slice(0, 10) <= S.dt));
     const fin = x => { const s = stateOf(x); return s === 'done' || s === 'warn'; };
     const nTodo = byKind.filter(x => stateOf(x) === 'todo').length, nFin = byKind.filter(fin).length, nMob = byKind.filter(x => stateOf(x) === 'mob').length;
@@ -314,7 +356,7 @@ td.nm{white-space:nowrap}
     $('#umt tbody').innerHTML = rows.length ? rows.map((x, i) => { const w = x.wl || null, op = S.open.has(x.svc); return `<tr class="row ${fin(x) ? 'fin' : ''} ${op ? 'open' : ''}" data-svc="${esc(x.svc)}">
       <td>${badge[stateOf(x)]}</td>
       <td class="num muted" data-l="No">${i + 1}</td>
-      <td class="num" data-l="처리시각">${esc(md(x.proc))} ${esc((x.proc || '').slice(11, 16))}</td>
+      <td class="num" data-l="처리시각"${x.own ? ' title="워크라인 미매칭에는 없고 업무판이 직접 찾은 건 (처음 찾은 시각)"' : ''}>${x.own ? esc(md(x.proc)) + '<span class="src">자체</span>' : esc(md(x.proc)) + ' ' + esc((x.proc || '').slice(11, 16))}</td>
       <td data-l="구분">${x.kind === 'wire' ? '유선' : '무선'}</td>
       <td class="nm" data-l="고객명">${esc(x.name)}</td>
       <td class="num mono" data-l="Tkey 서비스번호">${esc(x.svc)}</td>
