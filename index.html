@@ -41,7 +41,7 @@ h1{font-size:20px;letter-spacing:-.02em;margin:24px 0 4px}
 #umt{min-width:1200px;table-layout:fixed}
 #umt th,#umt td{padding:9px 6px;white-space:nowrap;vertical-align:middle;text-align:center}
 #umt tbody tr.row td{overflow:hidden;text-overflow:ellipsis}
-#umt tbody tr.row{cursor:pointer}
+#umt tbody tr.row.exp{cursor:pointer}
 #umt tbody tr.row:hover td{background:#f4f7fc}
 #umt tbody tr.row.open td{background:#eef3fb}
 #umt tr.det td{white-space:normal;background:#f8fafd;padding:10px 16px 12px 16px;border-bottom:1px solid var(--line)}
@@ -141,7 +141,7 @@ h1{font-size:19px;margin:22px 0 2px}
 .grid .tbl-wrap{border:0;border-radius:0}
 #umt th{background:#fff;color:var(--ink2);font-weight:500;font-size:12.5px;padding:11px 6px;border-bottom:1px solid var(--line)}
 #umt td{padding:12px 6px;border-bottom:1px solid #eef0f3;color:var(--ink)}
-#umt tbody tr.row:hover td{background:#fafbfc}
+#umt tbody tr.row.exp:hover td{background:#fafbfc}
 #umt tbody tr.row.open td{background:#f6f8fb}
 #umt tr.det td{background:#fafbfc;text-align:left;padding:12px 18px}
 tr.fin td{background:transparent}
@@ -326,6 +326,11 @@ tr.fin td{background:transparent}
     if (x.pdiff === '등급') return x.own ? '개통 후 하향 의심' : '상품 등급 다름';
     return '상품 종류 다름';
   }
+  // 확인 결과 칸보다 더 볼 내용이 있는 줄만 펼침: 번호 오입력·같은 고객 있음·상품 다름·자체 건
+  function hasDet(x) {
+    const h = x.hint || {};
+    return stateOf(x) === 'todo' && !!(x.pdiff || x.own || h.wrong || h.goods);
+  }
   function shortRes(x, bySvc) {
     const st = stateOf(x), w = x.wl || {}, h = x.hint || {};
     const old = daysSince(x.gt) > 7 ? ` <span class="sm">· 개통 ${daysSince(x.gt)}일 지남</span>` : '';
@@ -360,7 +365,7 @@ tr.fin td{background:transparent}
     const dcell = (ours, tk) => { if (!ours) return dash; const o = String(ours).slice(0, 10); return esc(md(o)) + (tk && o !== String(tk).slice(0, 10) ? ' <span class="neq" title="Tkey와 다름">≠</span>' : ''); };
     const tkProd = x => x.plan ? x.plan : x.prod;
     const ourProd = w => ((w.prod || '') + ' ' + (w.opt || '')).trim();
-    $('#umt tbody').innerHTML = rows.length ? rows.map((x, i) => { const w = x.wl || null, op = S.open.has(x.svc); return `<tr class="row ${fin(x) ? 'fin' : ''} ${op ? 'open' : ''}" data-svc="${esc(x.svc)}">
+    $('#umt tbody').innerHTML = rows.length ? rows.map((x, i) => { const w = x.wl || null, op = S.open.has(x.svc); const ex = hasDet(x); return `<tr class="row ${fin(x) ? 'fin' : ''} ${ex ? 'exp' : ''} ${ex && op ? 'open' : ''}" data-svc="${esc(x.svc)}">
       <td>${badge[stateOf(x)]}</td>
       <td class="num muted" data-l="No">${i + 1}</td>
       <td class="num" data-l="처리시각"${x.own ? ' title="워크라인 미매칭에는 없고 업무판이 직접 찾은 건 (처음 찾은 시각)"' : ''}>${x.own ? esc(md(x.proc)) + '<span class="src">자체</span>' : esc(md(x.proc)) + ' ' + esc((x.proc || '').slice(11, 16))}</td>
@@ -374,7 +379,7 @@ tr.fin td{background:transparent}
       <td class="num" data-l="우리 유치일">${w ? dcell(w.yuchi, x.appl) : dash}</td>
       <td class="num" data-l="Tkey 개통일">${esc(md(x.gt)) || dash}</td>
       <td class="num" data-l="우리 개통일">${w ? dcell(w.gt, x.gt) : dash}</td>
-      <td class="res" data-l="확인 결과" title="${esc(String(shortRes(x, bySvc)).replace(/<[^>]+>/g, ''))}">${shortRes(x, bySvc)}</td></tr>${op ? `<tr class="det"><td colspan="14">${hintHtml(x, bySvc)}</td></tr>` : ''}`; }).join('')
+      <td class="res" data-l="확인 결과" title="${esc(String(shortRes(x, bySvc)).replace(/<[^>]+>/g, ''))}">${shortRes(x, bySvc)}</td></tr>${ex && op ? `<tr class="det"><td colspan="14">${hintHtml(x, bySvc)}</td></tr>` : ''}`; }).join('')
       : `<tr><td colspan="14" class="empty">${q ? '해당하는 건이 없습니다.' : '미매칭이 없습니다.'}</td></tr>`;
     $('#umfoot').innerHTML = `워크라인 확인 ${esc(D.at)} · 10분마다 갱신 · 처리일은 최근 45일(${esc(D.from)}부터)까지 고를 수 있습니다. 기본은 최근 14일<br>처리완료 = 워크라인 미매칭에는 남아 있지만, 그 서비스번호가 지금 워크라인 고객정보에 들어가 있음. 고객번호는 워크라인 고객관리 검색에서 "고객번호"를 골라 찾을 수 있습니다.`;
     $('#upd').textContent = '갱신 ' + (D.at || '').slice(5).replace('-', '/');
@@ -382,7 +387,7 @@ tr.fin td{background:transparent}
   $$('#kindSeg button').forEach(b => b.onclick = () => { S.kind = b.dataset.k; ui.kind = S.kind; saveUi(); $$('#kindSeg button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderUm(); });
   $$('#kindSeg button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.k === S.kind)));
   $('#q').addEventListener('input', e => { S.q = e.target.value; renderUm(); });
-  $('#umt tbody').addEventListener('click', e => { const tr = e.target.closest('tr.row'); if (!tr) return; const k = tr.dataset.svc; S.open.has(k) ? S.open.delete(k) : S.open.add(k); renderUm(); });
+  $('#umt tbody').addEventListener('click', e => { const tr = e.target.closest('tr.row.exp'); if (!tr) return; const k = tr.dataset.svc; S.open.has(k) ? S.open.delete(k) : S.open.add(k); renderUm(); });
   const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   function setRange(r) {
     const t = new Date(), f = new Date(t);
