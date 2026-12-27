@@ -179,8 +179,8 @@ tr.fin td{background:transparent}
 <main class="wrap">
   <!-- 미매칭 -->
   <section data-view="um">
-    <h1>워크라인 자동개통 미매칭</h1>
-    <p class="sub">워크라인 [SKT] 자동 개통완료 내역의 미매칭은 고객정보를 고쳐도 목록에서 안 지워집니다. 여기서는 10분마다 그 서비스번호가 지금 워크라인에 있는지 다시 확인해, 고쳐진 건은 <b>처리완료</b>로 바꿔 보여 줍니다.</p>
+    <h1>미매칭 (Tkey 개통 ↔ 워크라인 접수)</h1>
+    <p class="sub">Tkey 지난달·이번달 개통을 10분마다 워크라인 접수와 직접 맞춰 봅니다. 번호가 없거나 상품이 다르면 <b>처리 필요</b>, 워크라인을 고치면 <b>처리완료</b>로 바뀝니다. 처리 필요는 기간과 상관없이 항상 보입니다.</p>
     <div class="sum" id="sum"></div>
     <div class="grid">
     <div class="bar tb">
@@ -189,7 +189,7 @@ tr.fin td{background:transparent}
         <button data-k="mobile" aria-pressed="false">무선</button>
         <button data-k="all" aria-pressed="false">전체</button>
       </div>
-      <label class="dr">처리일 <input type="date" id="df"> ~ <input type="date" id="dt"></label>
+      <label class="dr">개통일 <input type="date" id="df"> ~ <input type="date" id="dt"></label>
       <div class="seg" id="rangeSeg">
         <button data-r="7" aria-pressed="false">최근 7일</button>
         <button data-r="14" aria-pressed="true">14일</button>
@@ -199,7 +199,7 @@ tr.fin td{background:transparent}
       <input type="search" id="q" placeholder="서비스번호·상품·고객번호 검색">
     </div>
     <div class="card tbl-wrap"><table class="cardify" id="umt"><colgroup><col style="width:76px"><col style="width:36px"><col style="width:96px"><col style="width:44px"><col style="width:64px"><col style="width:104px"><col style="width:104px"><col style="width:130px"><col style="width:130px"><col style="width:70px"><col style="width:70px"><col style="width:70px"><col style="width:70px"><col></colgroup><thead><tr>
-      <th>상태</th><th>No</th><th>처리시각</th><th>구분</th><th>고객명</th><th>Tkey 서비스번호</th><th>우리 서비스번호</th><th>Tkey 상품</th><th>우리 상품</th><th>Tkey 청약일</th><th>우리 유치일</th><th>Tkey 개통일</th><th>우리 개통일</th><th>확인 결과</th>
+      <th>상태</th><th>No</th><th>찾은 날</th><th>구분</th><th>고객명</th><th>Tkey 서비스번호</th><th>우리 서비스번호</th><th>Tkey 상품</th><th>우리 상품</th><th>Tkey 청약일</th><th>우리 유치일</th><th>Tkey 개통일</th><th>우리 개통일</th><th>확인 결과</th>
     </tr></thead><tbody></tbody></table></div>
     </div>
     <div class="foot" id="umfoot"></div>
@@ -269,10 +269,9 @@ tr.fin td{background:transparent}
   $('#logout').onclick = () => { store.del(PK); PASS = ''; showLock(); };
 
   async function load() {
-    const rows = await rpc('wb_get', { p_pass: PASS, p_ids: ['unmatched', 'own', 'memo'] });
+    const rows = await rpc('wb_get', { p_pass: PASS, p_ids: ['own', 'memo'] });
     for (const r of rows || []) {
-      if (r.id === 'unmatched') { S.um = r.data; S.umAt = r.updated_at; }
-      if (r.id === 'own') S.own = r.data;
+      if (r.id === 'own') { S.own = r.data; S.um = r.data; }
       if (r.id === 'memo') { S.memo = r.data && Array.isArray(r.data.notes) ? r.data : { notes: [] }; S.memoAt = r.updated_at; }
     }
   }
@@ -307,9 +306,8 @@ tr.fin td{background:transparent}
       const w = x.wl || {};
       const ours = esc(((w.prod || '') + ' ' + (w.opt || '')).trim());
       if (x.pdiff === '업셀') out.push(`<div class="hint red"><span class="t">업셀링 기록 없음</span><br><span class="d">Tkey는 ${esc(x.prod)}(으)로 올라가 있는데, 워크라인은 ${ours}이고 정산에 '업셀링/전환' 줄이 없습니다. 고객번호 <span class="mono">${esc(w.goods)}</span>(${esc(w.partner)}) — 업셀링 등록이 빠졌는지, 처음 상품을 잘못 넣었는지 확인해 주세요.</span></div>`);
-      else if (x.pdiff === '등급' && x.own) out.push(`<div class="hint red"><span class="t">개통 후 하향 의심</span><br><span class="d">워크라인은 ${ours}인데 지금 Tkey는 ${esc(x.prod)}입니다. 개통 때는 맞았다가 나중에 Tkey 상품이 내려간 건일 수 있습니다(워크라인 자동매칭은 개통 후 7일만 봐서 못 잡음). 고객번호 <span class="mono">${esc(w.goods)}</span>(${esc(w.partner)})</span></div>`);
+      else if (x.pdiff === '등급') out.push(`<div class="hint red"><span class="t">Tkey 등급이 워크라인보다 낮음</span><br><span class="d">워크라인은 ${ours}인데 지금 Tkey는 ${esc(x.prod)}입니다. 개통 때는 맞았다가 나중에 Tkey 상품이 내려간 건일 수 있습니다(워크라인 자동매칭은 개통 후 7일만 봐서 못 잡음). 고객번호 <span class="mono">${esc(w.goods)}</span>(${esc(w.partner)})</span></div>`);
       else out.push(`<div class="hint red"><span class="t">${esc(pdLabel(x))}</span><br><span class="d">번호는 고객번호 <span class="mono">${esc(w.goods)}</span>(${esc(w.partner)})에 있지만, Tkey는 ${esc(x.prod)} · 워크라인은 ${ours}입니다. 워크라인 상품을 확인해 주세요.</span></div>`);
-      if (x.own) out.push(`<div class="hint grey">워크라인 미매칭 목록에는 없고, 업무판이 Tkey 개통과 워크라인 접수를 직접 맞춰 보고 찾은 건입니다.</div>`);
       if (daysSince(x.gt) > 7) out.push(`<div class="hint grey">개통 ${daysSince(x.gt)}일 지남 · 고쳐도 워크라인이 자동으로 개통완료 처리하지 않을 수 있습니다.</div>`);
       return out.join('');
     }
@@ -323,13 +321,13 @@ tr.fin td{background:transparent}
   }
   function pdLabel(x) {
     if (x.pdiff === '업셀') return '업셀링 기록 없음';
-    if (x.pdiff === '등급') return x.own ? '개통 후 하향 의심' : '상품 등급 다름';
+    if (x.pdiff === '등급') return '등급 낮음 (하향 의심)';
     return '상품 종류 다름';
   }
   // 확인 결과 칸보다 더 볼 내용이 있는 줄만 펼침: 번호 오입력·같은 고객 있음·상품 다름·자체 건
   function hasDet(x) {
     const h = x.hint || {};
-    return stateOf(x) === 'todo' && !!(x.pdiff || x.own || h.wrong || h.goods);
+    return stateOf(x) === 'todo' && !!(x.pdiff || h.wrong || h.goods);
   }
   function shortRes(x, bySvc) {
     const st = stateOf(x), w = x.wl || {}, h = x.hint || {};
@@ -347,15 +345,16 @@ tr.fin td{background:transparent}
   function renderUm() {
     const D = S.um;
     if (!D) { $('#umt tbody').innerHTML = `<tr><td colspan="14" class="empty">아직 수집된 자료가 없습니다. TkeyManager가 10분마다 올립니다.</td></tr>`; $('#sum').innerHTML = ''; return; }
-    const base = D.items || [], seenSv = new Set(base.map(x => x.svc));
-    // 워크라인 미매칭에는 없지만 업무판이 직접 찾은 상품 다름(개통 후 하향·종류 다름·업셀링 기록 없음) — 12/27
-    const extra = ((S.own && S.own.items) || []).filter(x => x.kind === 'wire' && x.wl && (x.pdiff || x.pdw) && !seenSv.has(x.svc))
-      .map(x => Object.assign({}, x, { proc: x.first || '', own: 1 }));
-    const all = base.concat(extra), bySvc = Object.fromEntries(all.map(x => [x.svc, x]));
-    const byKind = all.filter(x => (S.kind === 'all' || x.kind === S.kind) && (!S.df || (x.proc || '').slice(0, 10) >= S.df) && (!S.dt || (x.proc || '').slice(0, 10) <= S.dt));
+    // 워크라인에 아직 없는 건은 개통 후 2일 동안 기다림(직원이 개통 뒤에 접수를 넣는 경우가 있어서, 12/27)
+    const waiting = x => !x.done && !x.wl && !x.pdiff && (x.unchecked || daysSince(x.gt) < 2);
+    const all0 = (D.items || []).map(x => Object.assign({}, x, { proc: x.first || '' }));
+    const all = all0.filter(x => !waiting(x)), bySvc = Object.fromEntries(all0.map(x => [x.svc, x]));
+    const nWait = all0.filter(x => waiting(x) && (S.kind === 'all' || x.kind === S.kind)).length;
+    const inRange = x => (!S.df || (x.gt || '') >= S.df) && (!S.dt || (x.gt || '') <= S.dt);
+    const byKind = all.filter(x => (S.kind === 'all' || x.kind === S.kind) && (stateOf(x) === 'todo' || inRange(x)));
     const fin = x => { const s = stateOf(x); return s === 'done' || s === 'warn'; };
     const nTodo = byKind.filter(x => stateOf(x) === 'todo').length, nFin = byKind.filter(fin).length, nMob = byKind.filter(x => stateOf(x) === 'mob').length;
-    $('#sum').innerHTML = `<span class="r"><b>${nTodo}</b>처리 필요</span><span class="g"><b>${nFin}</b>처리완료</span>${nMob ? `<span><b>${nMob}</b>무선(자동 확인 안 함)</span>` : ''}`;
+    $('#sum').innerHTML = `<span class="r"><b>${nTodo}</b>처리 필요</span><span class="g"><b>${nFin}</b>처리완료</span>${nWait ? `<span class="muted" title="개통 후 2일이 안 돼 워크라인 접수 입력을 기다리는 건">워크라인 입력 대기 ${nWait}건</span>` : ''}`;
     const q = S.q.trim().toLowerCase();
     let rows = byKind.filter(x => !q || [x.svc, x.prod, x.plan, x.wl && x.wl.goods, x.hint && x.hint.goods, x.wl && x.wl.partner, x.hint && x.hint.partner].join(' ').toLowerCase().includes(q));
     const ord = { todo: 0, mob: 1, warn: 2, done: 2 };
@@ -368,7 +367,7 @@ tr.fin td{background:transparent}
     $('#umt tbody').innerHTML = rows.length ? rows.map((x, i) => { const w = x.wl || null, op = S.open.has(x.svc); const ex = hasDet(x); return `<tr class="row ${fin(x) ? 'fin' : ''} ${ex ? 'exp' : ''} ${ex && op ? 'open' : ''}" data-svc="${esc(x.svc)}">
       <td>${badge[stateOf(x)]}</td>
       <td class="num muted" data-l="No">${i + 1}</td>
-      <td class="num" data-l="처리시각"${x.own ? ' title="워크라인 미매칭에는 없고 업무판이 직접 찾은 건 (처음 찾은 시각)"' : ''}>${x.own ? esc(md(x.proc)) + '<span class="src">자체</span>' : esc(md(x.proc)) + ' ' + esc((x.proc || '').slice(11, 16))}</td>
+      <td class="num" data-l="찾은 날" title="업무판이 처음 찾은 시각 ${esc(x.proc)}">${esc(md(x.proc))}</td>
       <td data-l="구분">${x.kind === 'wire' ? '유선' : '무선'}</td>
       <td class="nm" data-l="고객명">${esc(x.name)}</td>
       <td class="num mono" data-l="Tkey 서비스번호">${esc(x.svc)}</td>
@@ -381,7 +380,7 @@ tr.fin td{background:transparent}
       <td class="num" data-l="우리 개통일">${w ? dcell(w.gt, x.gt) : dash}</td>
       <td class="res" data-l="확인 결과" title="${esc(String(shortRes(x, bySvc)).replace(/<[^>]+>/g, ''))}">${shortRes(x, bySvc)}</td></tr>${ex && op ? `<tr class="det"><td colspan="14">${hintHtml(x, bySvc)}</td></tr>` : ''}`; }).join('')
       : `<tr><td colspan="14" class="empty">${q ? '해당하는 건이 없습니다.' : '미매칭이 없습니다.'}</td></tr>`;
-    $('#umfoot').innerHTML = `워크라인 확인 ${esc(D.at)} · 10분마다 갱신 · 처리일은 최근 45일(${esc(D.from)}부터)까지 고를 수 있습니다. 기본은 최근 14일<br>처리완료 = 워크라인 미매칭에는 남아 있지만, 그 서비스번호가 지금 워크라인 고객정보에 들어가 있음. 고객번호는 워크라인 고객관리 검색에서 "고객번호"를 골라 찾을 수 있습니다.`;
+    $('#umfoot').innerHTML = `확인 ${esc(D.at)} · 10분마다 갱신 · Tkey ${esc((D.tk_from || '').slice(5).replace('-', '/'))}~ 개통 ${esc(String(D.tk_n || ''))}건 대조 · 업셀링 기록 확인 ${esc(D.ups_at || '-')}(하루 두 번)<br>개통일 기간은 처리완료에만 적용됩니다. 워크라인에 아직 없는 건은 개통 후 2일 동안 '입력 대기'로 기다렸다가 그래도 없으면 처리 필요로 올립니다. 고객번호는 워크라인 고객관리 검색에서 "고객번호"를 골라 찾을 수 있습니다.`;
     $('#upd').textContent = '갱신 ' + (D.at || '').slice(5).replace('-', '/');
   }
   $$('#kindSeg button').forEach(b => b.onclick = () => { S.kind = b.dataset.k; ui.kind = S.kind; saveUi(); $$('#kindSeg button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderUm(); });
