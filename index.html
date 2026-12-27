@@ -243,6 +243,13 @@ tr.fin td{background:transparent}
   const store = { get(k){ try{ return localStorage.getItem(k) }catch(e){ return null } }, set(k,v){ try{ localStorage.setItem(k,v) }catch(e){} }, del(k){ try{ localStorage.removeItem(k) }catch(e){} } };
   let PASS = store.get(PK) || '';
   const S = { um: null, umAt: null, memo: { notes: [] }, memoAt: null, kind: 'wire', filt: 'todo', q: '', mf: 'open', tab: 'um', open: new Set() };
+  // 새로고침해도 고른 화면 유지 (12/27) — 이 브라우저에만 저장
+  const UK = 'wb_ui';
+  const ui = (() => { try { return JSON.parse(store.get(UK) || '{}') || {} } catch (e) { return {} } })();
+  const saveUi = () => store.set(UK, JSON.stringify(ui));
+  if (['wire', 'mobile', 'all'].includes(ui.kind)) S.kind = ui.kind;
+  if (['open', 'done', 'all'].includes(ui.mf)) S.mf = ui.mf;
+  if (['um', 'hw', 'memo'].includes(ui.tab)) S.tab = ui.tab;
 
   async function rpc(name, body) {
     const r = await fetch(`${SB}/rest/v1/rpc/${name}`, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -271,7 +278,7 @@ tr.fin td{background:transparent}
   }
 
   // ---------- 탭 ----------
-  $$('nav button').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; try { history.replaceState(null, '', '#' + S.tab) } catch(e){} renderTabs(); });
+  $$('nav button').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; ui.tab = S.tab; saveUi(); try { history.replaceState(null, '', '#' + S.tab) } catch(e){} renderTabs(); });
   function renderTabs() {
     $$('nav button').forEach(b => b.setAttribute('aria-current', String(b.dataset.tab === S.tab)));
     $$('[data-view]').forEach(v => v.hidden = v.dataset.view !== S.tab);
@@ -372,7 +379,8 @@ tr.fin td{background:transparent}
     $('#umfoot').innerHTML = `워크라인 확인 ${esc(D.at)} · 10분마다 갱신 · 처리일은 최근 45일(${esc(D.from)}부터)까지 고를 수 있습니다. 기본은 최근 14일<br>처리완료 = 워크라인 미매칭에는 남아 있지만, 그 서비스번호가 지금 워크라인 고객정보에 들어가 있음. 고객번호는 워크라인 고객관리 검색에서 "고객번호"를 골라 찾을 수 있습니다.`;
     $('#upd').textContent = '갱신 ' + (D.at || '').slice(5).replace('-', '/');
   }
-  $$('#kindSeg button').forEach(b => b.onclick = () => { S.kind = b.dataset.k; $$('#kindSeg button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderUm(); });
+  $$('#kindSeg button').forEach(b => b.onclick = () => { S.kind = b.dataset.k; ui.kind = S.kind; saveUi(); $$('#kindSeg button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderUm(); });
+  $$('#kindSeg button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.k === S.kind)));
   $('#q').addEventListener('input', e => { S.q = e.target.value; renderUm(); });
   $('#umt tbody').addEventListener('click', e => { const tr = e.target.closest('tr.row'); if (!tr) return; const k = tr.dataset.svc; S.open.has(k) ? S.open.delete(k) : S.open.add(k); renderUm(); });
   const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -383,10 +391,14 @@ tr.fin td{background:transparent}
     $$('#rangeSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.r === String(r))));
   }
   const clearRange = () => $$('#rangeSeg button').forEach(b => b.setAttribute('aria-pressed', 'false'));
-  setRange('14');
-  $('#df').addEventListener('change', e => { S.df = e.target.value; clearRange(); renderUm(); });
-  $('#dt').addEventListener('change', e => { S.dt = e.target.value; clearRange(); renderUm(); });
-  $$('#rangeSeg button').forEach(b => b.onclick = () => { setRange(b.dataset.r); renderUm(); });
+  // 기간: 버튼(7·14·30·이번달)은 오늘 기준으로 다시 계산, 직접 고른 날짜는 그대로
+  if (['7', '14', '30', 'month'].includes(ui.r)) setRange(ui.r);
+  else if (ui.df || ui.dt) { setRange('14'); clearRange(); S.df = ui.df || ''; S.dt = ui.dt || ''; $('#df').value = S.df; $('#dt').value = S.dt; }
+  else setRange('14');
+  const keepDates = () => { ui.r = ''; ui.df = S.df; ui.dt = S.dt; saveUi(); };
+  $('#df').addEventListener('change', e => { S.df = e.target.value; clearRange(); keepDates(); renderUm(); });
+  $('#dt').addEventListener('change', e => { S.dt = e.target.value; clearRange(); keepDates(); renderUm(); });
+  $$('#rangeSeg button').forEach(b => b.onclick = () => { setRange(b.dataset.r); ui.r = b.dataset.r; ui.df = ui.dt = ''; saveUi(); renderUm(); });
 
   // ---------- 메모 ----------
   let editing = null, confirmDel = null, saving = false;
@@ -412,7 +424,8 @@ tr.fin td{background:transparent}
     if (ok) $('#memotxt').value = '';
   });
   $('#memotxt').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('#memof').requestSubmit(); });
-  $$('#memoSeg button').forEach(b => b.onclick = () => { S.mf = b.dataset.m; $$('#memoSeg button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderMemo(); });
+  $$('#memoSeg button').forEach(b => b.onclick = () => { S.mf = b.dataset.m; ui.mf = S.mf; saveUi(); $$('#memoSeg button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderMemo(); });
+  $$('#memoSeg button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.m === S.mf)));
   function renderMemo() {
     const ns = (S.memo.notes || []).filter(n => S.mf === 'all' || (S.mf === 'done' ? n.d : !n.d));
     $('#memolist').innerHTML = ns.length ? ns.map(n => `<div class="memo ${n.d ? 'done' : ''}" data-id="${esc(n.id)}">
