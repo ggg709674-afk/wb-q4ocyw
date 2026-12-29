@@ -358,7 +358,7 @@ tr.fin td{background:transparent}
     const q = S.q.trim().toLowerCase();
     let rows = byKind.filter(x => !q || [x.svc, x.prod, x.plan, x.wl && x.wl.goods, x.hint && x.hint.goods, x.wl && x.wl.partner, x.hint && x.hint.partner].join(' ').toLowerCase().includes(q));
     const ord = { todo: 0, mob: 1, warn: 2, done: 2 };
-    rows.sort((a, b) => ord[stateOf(a)] - ord[stateOf(b)] || (fin(a) ? (b.done || '').localeCompare(a.done || '') : 0) || (b.gt || '').localeCompare(a.gt || ''));
+    rows.sort((a, b) => ord[stateOf(a)] - ord[stateOf(b)] || (fin(a) ? (b.done || '').localeCompare(a.done || '') : (b.first || '').slice(0, 10).localeCompare((a.first || '').slice(0, 10))) || (b.gt || '').localeCompare(a.gt || ''));
     const badge = { todo: '<span class="badge b-red">처리 필요</span>', done: '<span class="badge b-green">처리완료</span>', warn: '<span class="badge b-green">처리완료</span>', mob: '<span class="badge b-grey">무선</span>' };
     const dash = '<span class="muted">-</span>';
     const dcell = (ours, tk) => { if (!ours) return dash; const o = String(ours).slice(0, 10); return esc(md(o)) + (tk && o !== String(tk).slice(0, 10) ? ' <span class="neq" title="Tkey와 다름">≠</span>' : ''); };
