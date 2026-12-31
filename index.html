@@ -402,7 +402,7 @@ tr.fin td{background:transparent}
     if (x.pdiff) {
       const w = x.wl || {};
       const ours = esc(((w.prod || '') + ' ' + (w.opt || '')).trim());
-      if (x.pdiff === '업셀') out.push(`<div class="hint red"><span class="t">업셀링 기록 없음</span><br><span class="d">Tkey는 ${esc(x.prod)}(으)로 올라가 있는데, 워크라인은 ${ours}이고 정산에 '업셀링/전환' 줄이 없습니다. 고객번호 <span class="mono">${esc(w.goods)}</span>(${esc(w.partner)}) — 업셀링 등록이 빠졌는지, 처음 상품을 잘못 넣었는지 확인해 주세요.</span></div>`);
+      if (x.pdiff === '업셀') out.push(`<div class="hint red"><span class="t">상품 다름</span><br><span class="d">Tkey는 ${esc(x.prod)}, 워크라인은 ${ours}입니다. 고객번호 <span class="mono">${esc(w.goods)}</span>(${esc(w.partner)}) — 업셀링 등록이 빠졌는지, 처음 상품을 잘못 넣었는지 확인해 주세요.</span></div>`);
       else if (x.pdiff === '등급') out.push(`<div class="hint red"><span class="t">Tkey 등급이 워크라인보다 낮음</span><br><span class="d">워크라인은 ${ours}인데 지금 Tkey는 ${esc(x.prod)}입니다. 개통 때는 맞았다가 나중에 Tkey 상품이 내려간 건일 수 있습니다(워크라인 자동매칭은 개통 후 7일만 봐서 못 잡음). 고객번호 <span class="mono">${esc(w.goods)}</span>(${esc(w.partner)})</span></div>`);
       else out.push(`<div class="hint red"><span class="t">${esc(pdLabel(x))}</span><br><span class="d">번호는 고객번호 <span class="mono">${esc(w.goods)}</span>(${esc(w.partner)})에 있지만, Tkey는 ${esc(x.prod)} · 워크라인은 ${ours}입니다. 워크라인 상품을 확인해 주세요.</span></div>`);
       if (daysSince(x.gt) > 7) out.push(`<div class="hint grey">개통 ${daysSince(x.gt)}일 지남 · 고쳐도 워크라인이 자동으로 개통완료 처리하지 않을 수 있습니다.</div>`);
@@ -417,7 +417,7 @@ tr.fin td{background:transparent}
     return out.join('');
   }
   function pdLabel(x) {
-    if (x.pdiff === '업셀') return '업셀링 기록 없음';
+    if (x.pdiff === '업셀') return '상품 다름';
     if (x.pdiff === '등급') return '등급 낮음 (하향 의심)';
     return '상품 종류 다름';
   }
