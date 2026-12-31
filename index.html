@@ -85,27 +85,12 @@ td.nm{white-space:nowrap}
 .foot{font-size:12px;color:var(--ink3);margin-top:10px;line-height:1.7}
 /* 잠금 */
 #lock{min-height:100vh;display:grid;place-items:center;padding:20px}
-#lock form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px;width:100%;max-width:340px;display:grid;gap:12px}
+#lock form{display:grid;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px;width:100%;max-width:340px;display:grid;gap:12px}
 #lock h2{margin:0;font-size:18px}
 #lock input{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
 #lock button{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:10px;font-weight:700;cursor:pointer}
 #lock .err{color:var(--red);font-size:13px;min-height:18px}
-/* 메모 */
-.memo-new{display:grid;gap:8px;padding:14px;border-bottom:1px solid var(--line)}
-.memo-new textarea{border:1px solid var(--line);border-radius:8px;padding:10px;min-height:70px;resize:vertical;width:100%}
-.memo-new .row{display:flex;gap:8px;justify-content:flex-end;align-items:center}
-.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 14px;cursor:pointer;font-weight:600;font-size:13px}
-.btn.pri{background:var(--navy);border-color:var(--navy);color:#fff}
-.btn.danger{color:var(--red);border-color:#f1c4bf}
-.memo{display:grid;grid-template-columns:auto 1fr auto;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line2);align-items:start}
-.memo:last-child{border-bottom:0}
-.memo .txt{white-space:pre-wrap;word-break:break-word;min-width:0}
-.memo.done .txt{color:var(--ink3);text-decoration:line-through}
-.memo .meta{font-size:11.5px;color:var(--ink3);margin-top:2px}
-.memo .act{display:flex;gap:6px}
-.memo input[type=checkbox]{width:18px;height:18px;margin-top:2px;accent-color:var(--navy)}
-.memo textarea{width:100%;border:1px solid var(--line);border-radius:6px;padding:6px;min-height:60px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;z-index:9}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;z-index:30}
 @media (max-width:720px){
   .wrap{padding-inline:16px}
   header{position:relative}
@@ -150,16 +135,73 @@ tr.fin td{background:transparent}
 .rs{font-weight:500}
 .src{font-size:10.5px;color:var(--ink3);border:1px solid var(--line);border-radius:3px;padding:0 3px;margin-left:3px}
 @media (max-width:720px){ .tb input[type=search]{min-width:0;flex:1 1 100%} .grid{border-radius:6px} #umt,#umt tbody{display:block;width:100%} #umt colgroup{display:none} #umt td{padding:2px 0;border-bottom:0;width:auto;white-space:normal} #umt tbody tr.row{padding:12px} #umt tr.det td{padding:8px 12px 12px} }
+
+/* 12/31 로그인 · 상태 · 기록 · 직원 관리 */
+.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 14px;cursor:pointer;font-weight:600;font-size:13px;color:var(--ink2)}
+.btn:hover{border-color:#b0b8c1;color:var(--ink)}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.danger{color:var(--red);border-color:#f1c4bf}
+#lock .auth{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px;width:100%;max-width:340px;display:grid;gap:12px}
+#lock .auth input{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+#lock .auth .note{margin:0;font-size:12.5px;color:var(--ink2)}
+#lock .auth .sw{font-size:12.5px;color:var(--ink2);text-align:center}
+.sum .a b{color:var(--amber)}
+.hd-r .cnt{display:inline-block;min-width:18px;height:18px;line-height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:700;margin-left:4px;text-align:center}
+.dwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:18px;align-items:start}
+.dr2{display:grid;gap:8px;border-left:1px solid var(--line);padding-left:16px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.acts .lbl{font-size:12px;color:var(--ink3);margin-right:2px}
+.acts .btn{padding:5px 11px;font-size:12.5px;font-weight:600;border-radius:6px}
+.acts .btn[aria-pressed="true"].st-ing{background:var(--amber-bg);border-color:var(--amber);color:var(--amber)}
+.acts .btn[aria-pressed="true"].st-done{background:var(--green-bg);border-color:var(--green);color:var(--green)}
+.acts .btn[aria-pressed="true"].st-na{background:var(--grey-bg);border-color:var(--ink3);color:var(--ink2)}
+.acts .btn.st-auto{color:var(--ink3)}
+.acts .btn[aria-pressed="true"].st-auto{display:none}
+.acts .btn:disabled{opacity:.5;cursor:default}
+.anote{border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:12.5px;width:100%;background:#fff}
+.alog{list-style:none;margin:0;padding:0;font-size:12px;color:var(--ink2);display:grid;gap:3px;max-height:140px;overflow:auto}
+.alog .num{font-variant-numeric:tabular-nums;color:var(--ink3)}
+.modal{position:fixed;inset:0;background:rgba(20,28,45,.38);z-index:20;display:flex;justify-content:center;align-items:flex-start;padding:60px 16px 24px;overflow:auto}
+.modal .box{background:#fff;border-radius:12px;width:100%;max-width:420px;box-shadow:0 12px 40px rgba(20,28,45,.18)}
+.modal .box.wide{max-width:980px}
+.modal .mh{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.modal .mh h3{margin:0;font-size:16px;margin-right:auto}
+.modal .mh input{height:32px;border:1px solid var(--line);border-radius:6px;padding:0 9px;font-size:12.5px;min-width:0;width:240px}
+.modal .x{border:1px solid var(--line);background:#fff;border-radius:7px;padding:5px 11px;cursor:pointer;font-size:12.5px;color:var(--ink2)}
+.modal .mb{padding:12px 18px 18px;max-height:calc(100vh - 160px);overflow:auto}
+.lt th,.lt td{padding:8px 8px;font-size:12.5px;white-space:nowrap;vertical-align:middle}
+.lt td.wrapc{white-space:normal;min-width:160px}
+.uact{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.uact .btn{padding:4px 10px;font-size:12px}
+.uact .upw{border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:12.5px;width:150px}
+.auth2{display:grid;gap:10px}
+.auth2 input{border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+.err{color:var(--red);font-size:13px;min-height:18px}
+@media (max-width:720px){ .dwrap{grid-template-columns:1fr} .dr2{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:10px} .modal{padding:16px 8px} .modal .mh{flex-wrap:wrap} .modal .mh input{width:100%;order:3} .hd-r{flex-wrap:wrap;justify-content:flex-end} }
 </style>
 </head>
 <body>
 
 <div id="lock" hidden>
-  <form id="lockf" autocomplete="off">
-    <h2>업무판</h2>
-    <input id="pw" type="password" placeholder="비밀번호" autocomplete="current-password" required>
-    <div class="err" id="lockerr"></div>
-    <button type="submit">열기</button>
+  <form id="loginf" class="auth" autocomplete="on">
+    <h2>업무판 로그인</h2>
+    <input id="lg_id" name="username" placeholder="아이디" autocomplete="username" required>
+    <input id="lg_pw" name="password" type="password" placeholder="비밀번호" autocomplete="current-password" required>
+    <div class="err" id="lgerr"></div>
+    <button type="submit">로그인</button>
+    <a href="#" class="sw" data-go="signup">처음이면 회원가입</a>
+  </form>
+  <form id="signf" class="auth" autocomplete="off" hidden>
+    <h2>회원가입</h2>
+    <p class="note" id="sg_note">가입하면 관리자가 승인한 뒤부터 쓸 수 있습니다.</p>
+    <input id="sg_id" placeholder="아이디 (영문 소문자·숫자 3~20자)" autocomplete="username" required>
+    <input id="sg_nm" placeholder="이름" maxlength="20" required>
+    <input id="sg_pw" type="password" placeholder="비밀번호 (6자 이상)" autocomplete="new-password" required>
+    <input id="sg_pw2" type="password" placeholder="비밀번호 확인" autocomplete="new-password" required>
+    <input id="sg_code" type="password" placeholder="지금 쓰는 업무판 비밀번호" autocomplete="off" hidden>
+    <div class="err" id="sgerr"></div>
+    <button type="submit">가입 신청</button>
+    <a href="#" class="sw" data-go="login">로그인으로 돌아가기</a>
   </form>
 </div>
 
@@ -167,20 +209,19 @@ tr.fin td{background:transparent}
 <header>
   <div class="wrap">
     <div class="brand"><i>업</i>업무판</div>
-    <nav>
-      <button data-tab="um" aria-current="true">미매칭</button>
-      <button data-tab="hw">환수 매칭</button>
-      <button data-tab="memo">메모</button>
-    </nav>
-    <div class="hd-r"><span id="upd"></span><button id="logout" type="button">잠금</button></div>
+    <div class="hd-r"><span id="upd"></span>
+      <button id="b_log" type="button">처리 기록</button>
+      <button id="b_users" type="button" hidden>직원 관리 <span class="cnt" id="pendN" hidden></span></button>
+      <button id="b_me" type="button"></button>
+      <button id="logout" type="button">로그아웃</button>
+    </div>
   </div>
 </header>
 
 <main class="wrap">
-  <!-- 미매칭 -->
-  <section data-view="um">
+  <section>
     <h1>미매칭 (Tkey 개통 ↔ 워크라인 접수)</h1>
-    <p class="sub">Tkey 지난달·이번달 개통을 10분마다 워크라인 접수와 직접 맞춰 봅니다. 번호가 없거나 상품이 다르면 <b>처리 필요</b>, 워크라인을 고치면 <b>처리완료</b>로 바뀝니다. 처리 필요는 기간과 상관없이 항상 보입니다.</p>
+    <p class="sub">Tkey 지난달·이번달 개통을 10분마다 워크라인 접수와 직접 맞춰 봅니다. 번호가 없거나 상품이 다르면 <b>처리 필요</b>, 워크라인을 고치면 <b>처리완료</b>로 자동으로 바뀝니다. 줄을 눌러 <b>처리중 / 처리완료 / 해당없음</b>을 직접 고를 수 있고, 직원이 고른 상태가 자동 판정보다 우선합니다. 누가 언제 바꿨는지는 기록에 남습니다.</p>
     <div class="sum" id="sum"></div>
     <div class="grid">
     <div class="bar tb">
@@ -196,104 +237,152 @@ tr.fin td{background:transparent}
         <button data-r="30" aria-pressed="false">30일</button>
         <button data-r="month" aria-pressed="false">이번달</button>
       </div>
-      <input type="search" id="q" placeholder="서비스번호·상품·고객번호 검색">
+      <input type="search" id="q" placeholder="서비스번호·상품·고객번호·담당 검색">
     </div>
-    <div class="card tbl-wrap"><table class="cardify" id="umt"><colgroup><col style="width:76px"><col style="width:36px"><col style="width:96px"><col style="width:44px"><col style="width:64px"><col style="width:104px"><col style="width:104px"><col style="width:160px"><col style="width:160px"><col style="width:70px"><col style="width:70px"><col style="width:70px"><col style="width:70px"><col></colgroup><thead><tr>
+    <div class="card tbl-wrap"><table class="cardify" id="umt"><colgroup><col style="width:84px"><col style="width:36px"><col style="width:96px"><col style="width:44px"><col style="width:64px"><col style="width:104px"><col style="width:104px"><col style="width:160px"><col style="width:160px"><col style="width:70px"><col style="width:70px"><col style="width:70px"><col style="width:70px"><col></colgroup><thead><tr>
       <th>상태</th><th>No</th><th>찾은 날</th><th>구분</th><th>고객명</th><th>Tkey 서비스번호</th><th>우리 서비스번호</th><th>Tkey 상품</th><th>우리 상품</th><th>Tkey 청약일</th><th>우리 유치일</th><th>Tkey 개통일</th><th>우리 개통일</th><th>확인 결과</th>
     </tr></thead><tbody></tbody></table></div>
     </div>
     <div class="foot" id="umfoot"></div>
   </section>
-
-  <!-- 환수 매칭 -->
-  <section data-view="hw" hidden>
-    <h1>환수 매칭</h1>
-    <p class="sub">1706 상부 환수와 업체 환수를 같은 접수끼리 짝지어 보는 화면입니다.</p>
-    <div class="card empty">준비 중입니다. 미매칭 화면이 자리 잡으면 이어서 만듭니다.</div>
-  </section>
-
-  <!-- 메모 -->
-  <section data-view="memo" hidden>
-    <h1>메모</h1>
-    <p class="sub">개인 메모입니다. 비밀번호를 아는 사람만 볼 수 있고, 어느 PC에서 열어도 같은 내용이 보입니다.</p>
-    <div class="card">
-      <form class="memo-new" id="memof">
-        <textarea id="memotxt" placeholder="메모 입력 (Ctrl+Enter 저장)"></textarea>
-        <div class="row"><span class="muted" id="memostat"></span><button class="btn pri" type="submit">추가</button></div>
-      </form>
-      <div class="bar" style="padding:10px 14px 0;margin:0">
-        <div class="seg" id="memoSeg">
-          <button data-m="open" aria-pressed="true">할 것</button>
-          <button data-m="done" aria-pressed="false">완료</button>
-          <button data-m="all" aria-pressed="false">전체</button>
-        </div>
-      </div>
-      <div id="memolist"></div>
-    </div>
-  </section>
 </main>
 </div>
+
+<!-- 처리 기록 -->
+<div class="modal" id="m_log" hidden><div class="box wide" role="dialog" aria-modal="true" aria-labelledby="m_log_t">
+  <div class="mh"><h3 id="m_log_t">처리 기록</h3><input type="search" id="logq" placeholder="직원·서비스번호·고객명 검색"><button class="x" data-close aria-label="닫기">닫기</button></div>
+  <div class="mb"><div class="tbl-wrap"><table class="lt"><thead><tr><th>시각</th><th>직원</th><th>서비스번호</th><th>고객명</th><th>변경</th><th>메모</th></tr></thead><tbody id="logrows"></tbody></table></div></div>
+</div></div>
+
+<!-- 직원 관리 -->
+<div class="modal" id="m_users" hidden><div class="box wide" role="dialog" aria-modal="true" aria-labelledby="m_users_t">
+  <div class="mh"><h3 id="m_users_t">직원 관리</h3><button class="x" data-close aria-label="닫기">닫기</button></div>
+  <div class="mb"><div class="tbl-wrap"><table class="lt"><thead><tr><th>이름</th><th>아이디</th><th>권한</th><th>상태</th><th>가입일</th><th>마지막 로그인</th><th></th></tr></thead><tbody id="userrows"></tbody></table></div></div>
+</div></div>
+
+<!-- 내 비밀번호 -->
+<div class="modal" id="m_me" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="m_me_t">
+  <div class="mh"><h3 id="m_me_t">내 비밀번호 바꾸기</h3><button class="x" data-close aria-label="닫기">닫기</button></div>
+  <form class="mb auth2" id="mepwf">
+    <input id="me_old" type="password" placeholder="지금 비밀번호" autocomplete="current-password" required>
+    <input id="me_new" type="password" placeholder="새 비밀번호 (6자 이상)" autocomplete="new-password" required>
+    <input id="me_new2" type="password" placeholder="새 비밀번호 확인" autocomplete="new-password" required>
+    <div class="err" id="meerr"></div>
+    <button class="btn pri" type="submit">바꾸기</button>
+  </form>
+</div></div>
 
 <script>
 (() => {
   const SB = 'https://qpexfvwrlwkpjyihlnwz.supabase.co', KEY = 'sb_publishable_jHI1F0XBC9cYC1d43-MoBA_JFqLQdky';
-  const PK = 'wb_pass';
+  const TK = 'wb_tok';
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const store = { get(k){ try{ return localStorage.getItem(k) }catch(e){ return null } }, set(k,v){ try{ localStorage.setItem(k,v) }catch(e){} }, del(k){ try{ localStorage.removeItem(k) }catch(e){} } };
-  let PASS = store.get(PK) || '';
-  const S = { um: null, umAt: null, memo: { notes: [] }, memoAt: null, kind: 'wire', filt: 'todo', q: '', mf: 'open', tab: 'um', open: new Set() };
-  // 새로고침해도 고른 화면 유지 (12/27) — 이 브라우저에만 저장
+  store.del('wb_pass'); // 예전 페이지 비밀번호 저장값 정리
+  let TOK = store.get(TK) || '';
+  const S = { um: null, acts: {}, me: null, pending: 0, kind: 'wire', q: '', open: new Set(), logs: {}, draft: {}, busy: false };
   const UK = 'wb_ui';
   const ui = (() => { try { return JSON.parse(store.get(UK) || '{}') || {} } catch (e) { return {} } })();
   const saveUi = () => store.set(UK, JSON.stringify(ui));
   if (['wire', 'mobile', 'all'].includes(ui.kind)) S.kind = ui.kind;
-  if (['open', 'done', 'all'].includes(ui.mf)) S.mf = ui.mf;
-  if (['um', 'hw', 'memo'].includes(ui.tab)) S.tab = ui.tab;
 
   async function rpc(name, body) {
-    const r = await fetch(`${SB}/rest/v1/rpc/${name}`, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const r = await fetch(`${SB}/rest/v1/rpc/${name}`, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
     const t = await r.text();
     if (!r.ok) { let m = t; try { m = JSON.parse(t).message || t } catch(e){} throw new Error(m); }
     return t ? JSON.parse(t) : null;
   }
   function toast(m) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+  const ST = { '': '자동', ing: '처리중', done: '처리완료', na: '해당없음' };
+  const fmt = iso => { if (!iso) return ''; const d = new Date(iso); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 
-  // ---------- 잠금 ----------
-  function showLock(msg) { $('#app').hidden = true; $('#lock').hidden = false; $('#lockerr').textContent = msg || ''; setTimeout(() => $('#pw').focus(), 0); }
-  $('#lockf').addEventListener('submit', async e => {
-    e.preventDefault(); PASS = $('#pw').value; $('#lockerr').textContent = '확인 중…';
-    try { await load(); store.set(PK, PASS); $('#pw').value = ''; $('#lock').hidden = true; $('#app').hidden = false; render(); }
-    catch (err) { $('#lockerr').textContent = /denied/.test(err.message) ? '비밀번호가 맞지 않습니다.' : '불러오지 못했습니다: ' + err.message; }
-  });
-  $('#logout').onclick = () => { store.del(PK); PASS = ''; showLock(); };
-
-  async function load() {
-    const rows = await rpc('wb_get', { p_pass: PASS, p_ids: ['own', 'memo'] });
-    for (const r of rows || []) {
-      if (r.id === 'own') { S.own = r.data; S.um = r.data; }
-      if (r.id === 'memo') { S.memo = r.data && Array.isArray(r.data.notes) ? r.data : { notes: [] }; S.memoAt = r.updated_at; }
+  // ---------- 로그인 · 가입 ----------
+  function showLock(msg) {
+    $('#app').hidden = true; $('#lock').hidden = false; showAuth('login'); $('#lgerr').textContent = msg || '';
+    setTimeout(() => $('#lg_id').focus(), 0);
+  }
+  async function showAuth(which) {
+    $('#loginf').hidden = which !== 'login'; $('#signf').hidden = which !== 'signup';
+    if (which === 'signup') {
+      $('#sgerr').textContent = '';
+      try {
+        const has = await rpc('wb_has_admin');
+        $('#sg_code').hidden = !!has; $('#sg_code').required = !has;
+        $('#sg_note').textContent = has ? '가입하면 관리자가 승인한 뒤부터 쓸 수 있습니다.' : '아직 관리자가 없습니다. 첫 가입자가 관리자가 되며, 지금 쓰는 업무판 비밀번호를 한 번 넣어야 합니다.';
+      } catch (e) { $('#sgerr').textContent = '확인하지 못했습니다: ' + e.message; }
+      setTimeout(() => $('#sg_id').focus(), 0);
     }
   }
+  $$('.sw').forEach(a => a.addEventListener('click', e => { e.preventDefault(); showAuth(a.dataset.go); }));
+  $('#loginf').addEventListener('submit', async e => {
+    e.preventDefault(); $('#lgerr').textContent = '확인 중…';
+    try {
+      const r = await rpc('wb_login', { p_login: $('#lg_id').value, p_pw: $('#lg_pw').value });
+      if (!r || r.err) {
+        $('#lgerr').textContent = { bad: '아이디 또는 비밀번호가 맞지 않습니다.', locked: '여러 번 틀려서 10분 동안 잠겼습니다.', pending: '아직 관리자 승인 전입니다.', off: '사용이 중지된 계정입니다. 관리자에게 문의하세요.' }[r && r.err] || '로그인하지 못했습니다.';
+        return;
+      }
+      TOK = r.tok; store.set(TK, TOK); $('#lg_pw').value = '';
+      await load(); $('#lock').hidden = true; $('#app').hidden = false; renderAll();
+    } catch (err) { $('#lgerr').textContent = '로그인하지 못했습니다: ' + err.message; }
+  });
+  $('#signf').addEventListener('submit', async e => {
+    e.preventDefault();
+    if ($('#sg_pw').value !== $('#sg_pw2').value) { $('#sgerr').textContent = '비밀번호 확인이 다릅니다.'; return; }
+    $('#sgerr').textContent = '보내는 중…';
+    try {
+      const r = await rpc('wb_signup', { p_login: $('#sg_id').value, p_name: $('#sg_nm').value, p_pw: $('#sg_pw').value, p_code: $('#sg_code').hidden ? null : $('#sg_code').value });
+      const id = $('#sg_id').value;
+      $('#signf').reset(); showAuth('login'); $('#lg_id').value = id;
+      $('#lgerr').textContent = r === 'admin' ? '관리자 계정이 만들어졌습니다. 로그인하세요.' : '가입 신청했습니다. 관리자가 승인하면 로그인할 수 있습니다.';
+    } catch (err) {
+      const m = err.message;
+      $('#sgerr').textContent = /bad_login/.test(m) ? '아이디는 영문 소문자·숫자·._- 로 3~20자입니다.' : /bad_name/.test(m) ? '이름을 넣어 주세요.' : /bad_pw/.test(m) ? '비밀번호는 6자 이상입니다.'
+        : /exists/.test(m) ? '이미 있는 아이디입니다.' : /need_code/.test(m) ? '업무판 비밀번호가 맞지 않습니다.' : /too_many/.test(m) ? '승인 대기 중인 가입이 너무 많습니다. 관리자에게 문의하세요.' : '가입하지 못했습니다: ' + m;
+    }
+  });
+  $('#logout').onclick = async () => { try { await rpc('wb_logout', { p_tok: TOK }); } catch (e) {} store.del(TK); TOK = ''; showLock(); };
 
-  // ---------- 탭 ----------
-  $$('nav button').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; ui.tab = S.tab; saveUi(); try { history.replaceState(null, '', '#' + S.tab) } catch(e){} renderTabs(); });
-  function renderTabs() {
-    $$('nav button').forEach(b => b.setAttribute('aria-current', String(b.dataset.tab === S.tab)));
-    $$('[data-view]').forEach(v => v.hidden = v.dataset.view !== S.tab);
+  async function load() {
+    const r = await rpc('wb_load', { p_tok: TOK });
+    S.me = r.me; S.um = r.own; S.acts = r.acts || {}; S.pending = r.pending || 0;
   }
+  function renderHead() {
+    $('#b_me').textContent = S.me ? S.me.name : '';
+    $('#b_me').title = '내 비밀번호 바꾸기';
+    const adm = S.me && S.me.role === 'admin';
+    $('#b_users').hidden = !adm;
+    $('#pendN').hidden = !(adm && S.pending); $('#pendN').textContent = S.pending ? String(S.pending) : '';
+  }
+
+  // ---------- 모달 (바깥 클릭으로 안 닫힘, ESC·닫기만) ----------
+  const openModal = id => { $(id).hidden = false; };
+  const closeModal = el => { el.hidden = true; };
+  $$('.modal [data-close]').forEach(b => b.onclick = () => closeModal(b.closest('.modal')));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') $$('.modal').filter(m => !m.hidden).forEach(closeModal); });
 
   // ---------- 미매칭 ----------
   const daysSince = d => { if (!d) return 0; const t = new Date(d.slice(0,10) + 'T00:00:00'); return Math.floor((Date.now() - t) / 864e5); };
   const md = s => s ? s.slice(5, 10).replace('-', '/') : '';
-  function stateOf(x) {
+  // 자동 판정(TkeyManager)
+  function autoState(x) {
     if (x.nochk) return 'mob';
     if (x.pdiff) return 'todo';
     if (x.done) return (x.wl && x.wl.st && x.wl.st !== '개통완료') ? 'warn' : 'done';
     return 'todo';
   }
+  // 화면 상태: 직원이 고른 처리완료·해당없음이 우선, 처리중은 자동 처리완료 전까지만
+  function stateOf(x) {
+    const a = S.acts[x.svc], au = autoState(x);
+    if (a && a.s === 'na') return 'na';
+    if (a && a.s === 'done') return 'sdone';
+    if (a && a.s === 'ing' && (au === 'todo' || au === 'mob')) return 'ing';
+    return au;
+  }
+  const fin = x => ['done', 'warn', 'sdone', 'na'].includes(stateOf(x));
   function hintHtml(x, bySvc) {
-    const st = stateOf(x);
+    const st = autoState(x);
     if (st === 'mob') return `<div class="hint grey">무선은 워크라인 가입번호 칸 형식이 달라 자동 확인하지 않습니다.</div>`;
     if (st === 'done' || st === 'warn') {
       const w = x.wl || {};
@@ -314,7 +403,7 @@ tr.fin td{background:transparent}
     if (h.wrong) out.push(`<div class="hint red"><span class="t">번호 오입력 의심</span><br><span class="d">고객번호 <span class="mono">${esc(h.goods)}</span>(${esc(h.partner)})의 ${esc(h.wrong.prod)} 줄이 <span class="mono">${esc(h.wrong.join)}</span>로 입력되어 있습니다. <em class="mono">${esc(x.svc)}</em>로 고치면 됩니다.</span></div>`);
     else if (h.goods) out.push(`<div class="hint red"><span class="t">같은 고객은 워크라인에 있음</span><br><span class="d">묶인 번호 <span class="mono">${esc(h.b)}</span>가 고객번호 <span class="mono">${esc(h.goods)}</span>(${esc(h.partner)})에 있습니다. 이 ${esc(x.pk || '상품')} 줄이 없거나 번호가 다릅니다.</span></div>`);
     else if (h.b && bySvc[h.b] && !bySvc[h.b].done) out.push(`<div class="hint red"><span class="t">워크라인에 접수 자체가 없음</span><br><span class="d">묶인 번호 <span class="mono">${esc(h.b)}</span>도 워크라인에 없습니다. 누구 건인지 확인해 접수 등록이 필요합니다.</span></div>`);
-    else if (x.pk === '전화') out.push(`<div class="hint grey"><span class="t">전화 상품</span> · 워크라인에 안 넣는 상품이면 무시해도 됩니다.</div>`);
+    else if (x.pk === '전화') out.push(`<div class="hint grey"><span class="t">전화 상품</span> · 워크라인에 안 넣는 상품이면 '해당없음'으로 두면 됩니다.</div>`);
     else out.push(`<div class="hint red"><span class="t">워크라인에 이 서비스번호 없음</span></div>`);
     if (daysSince(x.gt) > 7) out.push(`<div class="hint grey">개통 ${daysSince(x.gt)}일 지남 · 고쳐도 워크라인이 자동으로 개통완료 처리하지 않을 수 있습니다.</div>`);
     return out.join('');
@@ -324,13 +413,9 @@ tr.fin td{background:transparent}
     if (x.pdiff === '등급') return '등급 낮음 (하향 의심)';
     return '상품 종류 다름';
   }
-  // 확인 결과 칸보다 더 볼 내용이 있는 줄만 펼침: 번호 오입력·같은 고객 있음·상품 다름·자체 건
-  function hasDet(x) {
-    const h = x.hint || {};
-    return stateOf(x) === 'todo' && !!(x.pdiff || h.wrong || h.goods);
-  }
-  function shortRes(x, bySvc) {
-    const st = stateOf(x), w = x.wl || {}, h = x.hint || {};
+  // 자동 판정 결과 글자
+  function autoRes(x, bySvc) {
+    const st = autoState(x), w = x.wl || {}, h = x.hint || {};
     const old = daysSince(x.gt) > 7 ? ` <span class="sm">· 개통 ${daysSince(x.gt)}일 지남</span>` : '';
     if (st === 'mob') return `<span class="rs grey">무선 · 자동 확인 안 함</span>`;
     if (st === 'warn') return `<span class="rs amber">처리완료 · 워크라인 상태 ${esc(w.st)} 확인</span>`;
@@ -342,32 +427,57 @@ tr.fin td{background:transparent}
     if (x.pk === '전화') return `<span class="rs grey">전화 상품 · 워크라인 미등록이면 무시</span>${old}`;
     return `<span class="rs red">워크라인에 번호 없음</span>${old}`;
   }
+  function shortRes(x, bySvc) {
+    const a = S.acts[x.svc], st = stateOf(x);
+    const who = a ? `${esc(a.by)} ${esc(fmt(a.at))}` : '';
+    const nt = a && a.note ? ` <span class="sm">· ${esc(a.note)}</span>` : '';
+    if (st === 'sdone') return `<span class="rs green">직원 처리완료 <span class="sm">· ${who}</span></span>${nt}`;
+    if (st === 'na') return `<span class="rs grey">해당없음 · ${who}</span>${nt}`;
+    if (st === 'ing') return `<span class="rs amber">처리중 <span class="sm">· ${who}</span></span>${nt} <span class="sm">/</span> ${autoRes(x, bySvc)}`;
+    return autoRes(x, bySvc);
+  }
+  function detHtml(x, bySvc) {
+    const a = S.acts[x.svc], cur = a ? a.s : '';
+    const btn = (s, l) => `<button type="button" class="btn st-${s || 'auto'}" data-st="${s}" aria-pressed="${cur === s}">${l}</button>`;
+    const lg = S.logs[x.svc];
+    const logHtml = lg === undefined ? '<span class="muted">기록 불러오는 중…</span>'
+      : lg.length ? lg.map(l => `<li><span class="num">${esc(fmt(l.at))}</span> <b>${esc(l.uname)}</b> ${esc(ST[l.from_s] ?? l.from_s)} → ${esc(ST[l.to_s] ?? l.to_s)}${l.note ? ` <span class="muted">· ${esc(l.note)}</span>` : ''}</li>`).join('')
+      : '<span class="muted">아직 직원이 바꾼 기록이 없습니다.</span>';
+    return `<div class="dwrap"><div class="dl">${hintHtml(x, bySvc)}</div>
+      <div class="dr2" data-svc="${esc(x.svc)}">
+        <div class="acts"><span class="lbl">상태</span>${btn('ing', '처리중')}${btn('done', '처리완료')}${btn('na', '해당없음')}${btn('', '자동으로 되돌리기')}</div>
+        <input class="anote" type="text" maxlength="300" placeholder="메모 (선택, 상태와 같이 저장)" value="${esc(S.draft[x.svc] ?? '')}">
+        <ul class="alog">${logHtml}</ul>
+      </div></div>`;
+  }
   function renderUm() {
     const D = S.um;
     if (!D) { $('#umt tbody').innerHTML = `<tr><td colspan="14" class="empty">아직 수집된 자료가 없습니다. TkeyManager가 10분마다 올립니다.</td></tr>`; $('#sum').innerHTML = ''; return; }
-    // 워크라인에 아직 없는 건은 개통 후 2일 동안 기다림(직원이 개통 뒤에 접수를 넣는 경우가 있어서, 12/27)
-    const waiting = x => !x.done && !x.wl && !x.pdiff && (x.unchecked || daysSince(x.gt) < 2);
-    const all0 = (D.items || []).map(x => Object.assign({}, x, { proc: x.first || '' }));
+    // 워크라인에 아직 없는 건은 개통 후 2일 동안 기다림(직원이 상태를 고른 건은 바로 보임)
+    const waiting = x => !S.acts[x.svc] && !x.done && !x.wl && !x.pdiff && (x.unchecked || daysSince(x.gt) < 2);
+    const all0 = D.items || [];
     const all = all0.filter(x => !waiting(x)), bySvc = Object.fromEntries(all0.map(x => [x.svc, x]));
     const nWait = all0.filter(x => waiting(x) && (S.kind === 'all' || x.kind === S.kind)).length;
     const inRange = x => (!S.df || (x.gt || '') >= S.df) && (!S.dt || (x.gt || '') <= S.dt);
-    const byKind = all.filter(x => (S.kind === 'all' || x.kind === S.kind) && (stateOf(x) === 'todo' || inRange(x)));
-    const fin = x => { const s = stateOf(x); return s === 'done' || s === 'warn'; };
-    const nTodo = byKind.filter(x => stateOf(x) === 'todo').length, nFin = byKind.filter(fin).length, nMob = byKind.filter(x => stateOf(x) === 'mob').length;
-    $('#sum').innerHTML = `<span class="r"><b>${nTodo}</b>처리 필요</span><span class="g"><b>${nFin}</b>처리완료</span>${nWait ? `<span class="muted" title="개통 후 2일이 안 돼 워크라인 접수 입력을 기다리는 건">워크라인 입력 대기 ${nWait}건</span>` : ''}`;
+    const always = x => ['todo', 'ing'].includes(stateOf(x));
+    const byKind = all.filter(x => (S.kind === 'all' || x.kind === S.kind) && (always(x) || inRange(x)));
+    const cnt = s => byKind.filter(x => stateOf(x) === s).length;
+    const nFin = byKind.filter(x => ['done', 'warn', 'sdone'].includes(stateOf(x))).length;
+    $('#sum').innerHTML = `<span class="r"><b>${cnt('todo')}</b>처리 필요</span><span class="a"><b>${cnt('ing')}</b>처리중</span><span class="g"><b>${nFin}</b>처리완료</span>${cnt('na') ? `<span class="muted"><b>${cnt('na')}</b>해당없음</span>` : ''}${nWait ? `<span class="muted" title="개통 후 2일이 안 돼 워크라인 접수 입력을 기다리는 건">워크라인 입력 대기 ${nWait}건</span>` : ''}`;
     const q = S.q.trim().toLowerCase();
-    let rows = byKind.filter(x => !q || [x.svc, x.prod, x.plan, x.wl && x.wl.goods, x.hint && x.hint.goods, x.wl && x.wl.partner, x.hint && x.hint.partner].join(' ').toLowerCase().includes(q));
-    const ord = { todo: 0, mob: 1, warn: 2, done: 2 };
-    rows.sort((a, b) => ord[stateOf(a)] - ord[stateOf(b)] || (fin(a) ? (b.done || '').localeCompare(a.done || '') : (b.first || '').slice(0, 10).localeCompare((a.first || '').slice(0, 10))) || (b.gt || '').localeCompare(a.gt || ''));
-    const badge = { todo: '<span class="badge b-red">처리 필요</span>', done: '<span class="badge b-green">처리완료</span>', warn: '<span class="badge b-green">처리완료</span>', mob: '<span class="badge b-grey">무선</span>' };
+    let rows = byKind.filter(x => { if (!q) return true; const a = S.acts[x.svc] || {}; return [x.svc, x.name, x.prod, x.plan, x.wl && x.wl.goods, x.hint && x.hint.goods, x.wl && x.wl.partner, x.hint && x.hint.partner, a.by, a.note].join(' ').toLowerCase().includes(q); });
+    const ord = { todo: 0, ing: 1, mob: 2, warn: 3, done: 3, sdone: 3, na: 4 };
+    const finAt = x => { const a = S.acts[x.svc]; return a && (a.s === 'done' || a.s === 'na') ? String(a.at).slice(0, 10) : (x.done || ''); };
+    rows.sort((a, b) => ord[stateOf(a)] - ord[stateOf(b)] || (fin(a) ? finAt(b).localeCompare(finAt(a)) : (b.first || '').slice(0, 10).localeCompare((a.first || '').slice(0, 10))) || (b.gt || '').localeCompare(a.gt || ''));
+    const badge = { todo: '<span class="badge b-red">처리 필요</span>', ing: '<span class="badge b-amber">처리중</span>', done: '<span class="badge b-green">처리완료</span>', warn: '<span class="badge b-green">처리완료</span>', sdone: '<span class="badge b-green">처리완료</span>', na: '<span class="badge b-grey">해당없음</span>', mob: '<span class="badge b-grey">무선</span>' };
     const dash = '<span class="muted">-</span>';
     const dcell = (ours, tk) => { if (!ours) return dash; const o = String(ours).slice(0, 10); return esc(md(o)) + (tk && o !== String(tk).slice(0, 10) ? ' <span class="neq" title="Tkey와 다름">≠</span>' : ''); };
     const tkProd = x => x.plan ? x.plan : x.prod;
     const ourProd = w => ((w.prod || '') + ' ' + (w.opt || '')).trim();
-    $('#umt tbody').innerHTML = rows.length ? rows.map((x, i) => { const w = x.wl || null, op = S.open.has(x.svc); const ex = hasDet(x); return `<tr class="row ${fin(x) ? 'fin' : ''} ${ex ? 'exp' : ''} ${ex && op ? 'open' : ''}" data-svc="${esc(x.svc)}">
+    $('#umt tbody').innerHTML = rows.length ? rows.map((x, i) => { const w = x.wl || null, op = S.open.has(x.svc); const proc = x.first || ''; return `<tr class="row exp ${fin(x) ? 'fin' : ''} ${op ? 'open' : ''}" data-svc="${esc(x.svc)}">
       <td>${badge[stateOf(x)]}</td>
       <td class="num muted" data-l="No">${i + 1}</td>
-      <td class="num" data-l="찾은 날" title="업무판이 처음 찾은 시각 ${esc(x.proc)}">${esc(md(x.proc))}</td>
+      <td class="num" data-l="찾은 날" title="업무판이 처음 찾은 시각 ${esc(proc)}">${esc(md(proc))}</td>
       <td data-l="구분">${x.kind === 'wire' ? '유선' : '무선'}</td>
       <td class="nm" data-l="고객명">${esc(x.name)}</td>
       <td class="num mono" data-l="Tkey 서비스번호">${esc(x.svc)}</td>
@@ -378,15 +488,42 @@ tr.fin td{background:transparent}
       <td class="num" data-l="우리 유치일">${w ? dcell(w.yuchi, x.appl) : dash}</td>
       <td class="num" data-l="Tkey 개통일">${esc(md(x.gt)) || dash}</td>
       <td class="num" data-l="우리 개통일">${w ? dcell(w.gt, x.gt) : dash}</td>
-      <td class="res" data-l="확인 결과" title="${esc(String(shortRes(x, bySvc)).replace(/<[^>]+>/g, ''))}">${shortRes(x, bySvc)}</td></tr>${ex && op ? `<tr class="det"><td colspan="14">${hintHtml(x, bySvc)}</td></tr>` : ''}`; }).join('')
+      <td class="res" data-l="확인 결과" title="${esc(String(shortRes(x, bySvc)).replace(/<[^>]+>/g, ''))}">${shortRes(x, bySvc)}</td></tr>${op ? `<tr class="det"><td colspan="14">${detHtml(x, bySvc)}</td></tr>` : ''}`; }).join('')
       : `<tr><td colspan="14" class="empty">${q ? '해당하는 건이 없습니다.' : '미매칭이 없습니다.'}</td></tr>`;
-    $('#umfoot').innerHTML = `확인 ${esc(D.at)} · 10분마다 갱신 · Tkey ${esc((D.tk_from || '').slice(5).replace('-', '/'))}~ 개통 ${esc(String(D.tk_n || ''))}건 대조 · 업셀링 기록 확인 ${esc(D.ups_at || '-')}(하루 두 번)<br>개통일 기간은 처리완료에만 적용됩니다. 워크라인에 아직 없는 건은 개통 후 2일 동안 '입력 대기'로 기다렸다가 그래도 없으면 처리 필요로 올립니다. 고객번호는 워크라인 고객관리 검색에서 "고객번호"를 골라 찾을 수 있습니다.`;
+    $('#umfoot').innerHTML = `확인 ${esc(D.at)} · 10분마다 갱신 · Tkey ${esc((D.tk_from || '').slice(5).replace('-', '/'))}~ 개통 ${esc(String(D.tk_n || ''))}건 대조 · 업셀링 기록 확인 ${esc(D.ups_at || '-')}(하루 두 번)<br>개통일 기간은 처리완료·해당없음에만 적용됩니다(처리 필요·처리중은 항상 보임). 워크라인에 아직 없는 건은 개통 후 2일 동안 '입력 대기'로 기다렸다가 그래도 없으면 처리 필요로 올립니다. 고객번호는 워크라인 고객관리 검색에서 "고객번호"를 골라 찾을 수 있습니다.`;
     $('#upd').textContent = '갱신 ' + (D.at || '').slice(5).replace('-', '/');
+  }
+  async function loadSvcLog(svc) {
+    try { S.logs[svc] = await rpc('wb_logs', { p_tok: TOK, p_svc: svc, p_limit: 50 }) || []; }
+    catch (e) { S.logs[svc] = []; if (/denied/.test(e.message)) return expired(); }
+    if (S.open.has(svc)) renderUm();
   }
   $$('#kindSeg button').forEach(b => b.onclick = () => { S.kind = b.dataset.k; ui.kind = S.kind; saveUi(); $$('#kindSeg button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderUm(); });
   $$('#kindSeg button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.k === S.kind)));
   $('#q').addEventListener('input', e => { S.q = e.target.value; renderUm(); });
-  $('#umt tbody').addEventListener('click', e => { const tr = e.target.closest('tr.row.exp'); if (!tr) return; const k = tr.dataset.svc; S.open.has(k) ? S.open.delete(k) : S.open.add(k); renderUm(); });
+  $('#umt tbody').addEventListener('click', async e => {
+    const sb = e.target.closest('.acts button[data-st]');
+    if (sb) {
+      const box = sb.closest('.dr2'), svc = box.dataset.svc, st = sb.dataset.st, note = box.querySelector('.anote').value;
+      if (S.busy) return; S.busy = true; $$('.acts button').forEach(b => b.disabled = true);
+      try {
+        const r = await rpc('wb_set', { p_tok: TOK, p_svc: svc, p_state: st, p_note: note });
+        if (r) S.acts[svc] = r; else delete S.acts[svc];
+        delete S.draft[svc]; toast(`${ST[st]}(으)로 바꿨습니다.`);
+        S.busy = false; renderUm(); loadSvcLog(svc);
+      } catch (err) {
+        S.busy = false; if (/denied/.test(err.message)) return expired();
+        toast('바꾸지 못했습니다: ' + err.message); renderUm();
+      }
+      return;
+    }
+    if (e.target.closest('tr.det')) return;
+    const tr = e.target.closest('tr.row.exp'); if (!tr) return; const k = tr.dataset.svc;
+    if (S.open.has(k)) S.open.delete(k); else { S.open.add(k); loadSvcLog(k); }
+    renderUm();
+  });
+  $('#umt tbody').addEventListener('input', e => { if (e.target.matches('.anote')) S.draft[e.target.closest('.dr2').dataset.svc] = e.target.value; });
+  $('#umt tbody').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.anote')) e.preventDefault(); });
   const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   function setRange(r) {
     const t = new Date(), f = new Date(t);
@@ -395,7 +532,6 @@ tr.fin td{background:transparent}
     $$('#rangeSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.r === String(r))));
   }
   const clearRange = () => $$('#rangeSeg button').forEach(b => b.setAttribute('aria-pressed', 'false'));
-  // 기간: 버튼(7·14·30·이번달)은 오늘 기준으로 다시 계산, 직접 고른 날짜는 그대로
   if (['7', '14', '30', 'month'].includes(ui.r)) setRange(ui.r);
   else if (ui.df || ui.dt) { setRange('14'); clearRange(); S.df = ui.df || ''; S.dt = ui.dt || ''; $('#df').value = S.df; $('#dt').value = S.dt; }
   else setRange('14');
@@ -404,65 +540,84 @@ tr.fin td{background:transparent}
   $('#dt').addEventListener('change', e => { S.dt = e.target.value; clearRange(); keepDates(); renderUm(); });
   $$('#rangeSeg button').forEach(b => b.onclick = () => { setRange(b.dataset.r); ui.r = b.dataset.r; ui.df = ui.dt = ''; saveUi(); renderUm(); });
 
-  // ---------- 메모 ----------
-  let editing = null, confirmDel = null, saving = false;
-  const nowIso = () => new Date().toISOString();
-  const fmt = iso => { const d = new Date(iso); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
-  async function saveMemo(mut) {
-    if (saving) return false; saving = true; $('#memostat').textContent = '저장 중…';
-    const before = JSON.parse(JSON.stringify(S.memo));
-    mut(S.memo); renderMemo();
-    try {
-      S.memoAt = await rpc('wb_save', { p_pass: PASS, p_id: 'memo', p_data: S.memo, p_base: S.memoAt });
-      $('#memostat').textContent = '저장됨'; return true;
-    } catch (e) {
-      S.memo = before;
-      if (/conflict/.test(e.message)) { await load(); toast('다른 곳에서 먼저 고쳐서 새로 불러왔습니다. 다시 해 주세요.'); }
-      else toast('저장 실패: ' + e.message);
-      $('#memostat').textContent = ''; renderMemo(); return false;
-    } finally { saving = false; }
+  // ---------- 처리 기록 ----------
+  let LOGS = [];
+  const nameOf = svc => { const it = (S.um && S.um.items || []).find(x => x.svc === svc); return it ? it.name : ''; };
+  function renderLogs() {
+    const q = ($('#logq').value || '').trim().toLowerCase();
+    const rows = LOGS.filter(l => !q || [l.uname, l.svc, nameOf(l.svc), l.note].join(' ').toLowerCase().includes(q));
+    $('#logrows').innerHTML = rows.length ? rows.map(l => `<tr><td class="num">${esc(fmt(l.at))}</td><td>${esc(l.uname)}</td><td class="num mono">${esc(l.svc || '')}</td><td>${esc(l.svc ? nameOf(l.svc) : '')}</td>
+      <td>${l.act === 'user' ? `<span class="muted">계정</span> ${esc(l.from_s || '')} → ${esc(l.to_s || '')}` : `${esc(ST[l.from_s] ?? l.from_s)} → <b>${esc(ST[l.to_s] ?? l.to_s)}</b>`}</td><td class="wrapc">${esc(l.note || '')}</td></tr>`).join('')
+      : `<tr><td colspan="6" class="empty">${q ? '해당하는 기록이 없습니다.' : '아직 기록이 없습니다.'}</td></tr>`;
   }
-  $('#memof').addEventListener('submit', async e => {
-    e.preventDefault(); const t = $('#memotxt').value.trim(); if (!t) return;
-    const ok = await saveMemo(m => m.notes.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t, c: nowIso(), u: nowIso(), d: null }));
-    if (ok) $('#memotxt').value = '';
-  });
-  $('#memotxt').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('#memof').requestSubmit(); });
-  $$('#memoSeg button').forEach(b => b.onclick = () => { S.mf = b.dataset.m; ui.mf = S.mf; saveUi(); $$('#memoSeg button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderMemo(); });
-  $$('#memoSeg button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.m === S.mf)));
-  function renderMemo() {
-    const ns = (S.memo.notes || []).filter(n => S.mf === 'all' || (S.mf === 'done' ? n.d : !n.d));
-    $('#memolist').innerHTML = ns.length ? ns.map(n => `<div class="memo ${n.d ? 'done' : ''}" data-id="${esc(n.id)}">
-      <input type="checkbox" ${n.d ? 'checked' : ''} aria-label="완료">
-      <div style="min-width:0">${editing === n.id ? `<textarea>${esc(n.t)}</textarea>` : `<div class="txt">${esc(n.t)}</div>`}
-        <div class="meta">${fmt(n.c)}${n.u && n.u !== n.c ? ' · 수정 ' + fmt(n.u) : ''}${n.d ? ' · 완료 ' + fmt(n.d) : ''}</div></div>
-      <div class="act">${editing === n.id ? `<button class="btn pri" data-a="save">저장</button><button class="btn" data-a="cancel">취소</button>`
-        : confirmDel === n.id ? `<button class="btn danger" data-a="del2">삭제 확인</button><button class="btn" data-a="cancel">취소</button>`
-        : `<button class="btn" data-a="edit">수정</button><button class="btn danger" data-a="del">삭제</button>`}</div></div>`).join('')
-      : `<div class="empty">${S.mf === 'done' ? '완료한 메모가 없습니다.' : '메모가 없습니다.'}</div>`;
+  $('#b_log').onclick = async () => {
+    openModal('#m_log'); $('#logrows').innerHTML = '<tr><td colspan="6" class="empty">불러오는 중…</td></tr>';
+    try { LOGS = await rpc('wb_logs', { p_tok: TOK, p_svc: null, p_limit: 500 }) || []; renderLogs(); }
+    catch (e) { if (/denied/.test(e.message)) return expired(); $('#logrows').innerHTML = `<tr><td colspan="6" class="empty">불러오지 못했습니다: ${esc(e.message)}</td></tr>`; }
+  };
+  $('#logq').addEventListener('input', renderLogs);
+
+  // ---------- 직원 관리 (관리자) ----------
+  let USERS = [], uConfirm = null, uPw = null;
+  const RL = { admin: '관리자', staff: '직원' }, US = { pending: '승인 대기', active: '사용 중', off: '중지' };
+  function renderUsers() {
+    $('#userrows').innerHTML = USERS.length ? USERS.map(u => {
+      const self = S.me && u.login === S.me.login;
+      let act = '';
+      if (u.status === 'pending') act = uConfirm === 'rej' + u.id ? `<button class="btn danger" data-u="rej2" data-id="${u.id}">거절 확인</button><button class="btn" data-u="cancel">취소</button>`
+        : `<button class="btn pri" data-u="ok" data-id="${u.id}">승인</button><button class="btn" data-u="rej" data-id="${u.id}">거절</button>`;
+      else if (uPw === u.id) act = `<input class="upw" type="text" placeholder="새 비밀번호 6자 이상" autocomplete="off"><button class="btn pri" data-u="pw2" data-id="${u.id}">저장</button><button class="btn" data-u="cancel">취소</button>`;
+      else if (u.status === 'active' && !self) act = uConfirm === 'off' + u.id ? `<button class="btn danger" data-u="off2" data-id="${u.id}">중지 확인</button><button class="btn" data-u="cancel">취소</button>`
+        : `<button class="btn" data-u="role" data-id="${u.id}" data-r="${u.role === 'admin' ? 'staff' : 'admin'}">${u.role === 'admin' ? '직원으로' : '관리자로'}</button><button class="btn" data-u="pw" data-id="${u.id}">비밀번호 초기화</button><button class="btn danger" data-u="off" data-id="${u.id}">사용 중지</button>`;
+      else if (u.status === 'off') act = `<button class="btn" data-u="on" data-id="${u.id}">다시 사용</button>`;
+      else act = '<span class="muted">본인</span>';
+      return `<tr><td><b>${esc(u.name)}</b></td><td class="mono">${esc(u.login)}</td><td>${esc(RL[u.role] || u.role)}</td><td>${u.status === 'pending' ? '<span class="badge b-amber">승인 대기</span>' : u.status === 'off' ? '<span class="badge b-grey">중지</span>' : '<span class="badge b-green">사용 중</span>'}</td>
+        <td class="num">${esc(fmt(u.created_at))}</td><td class="num">${esc(fmt(u.last_login)) || '<span class="muted">-</span>'}</td><td class="uact">${act}</td></tr>`;
+    }).join('') : '<tr><td colspan="7" class="empty">직원이 없습니다.</td></tr>';
   }
-  $('#memolist').addEventListener('click', async e => {
-    const row = e.target.closest('.memo'); if (!row) return; const id = row.dataset.id;
-    const find = m => m.notes.find(n => n.id === id);
-    if (e.target.matches('input[type=checkbox]')) { await saveMemo(m => { const n = find(m); n.d = n.d ? null : nowIso(); }); return; }
-    const a = e.target.dataset.a; if (!a) return;
-    if (a === 'edit') { editing = id; confirmDel = null; renderMemo(); row.querySelector('textarea')?.focus(); }
-    else if (a === 'cancel') { editing = null; confirmDel = null; renderMemo(); }
-    else if (a === 'save') { const t = row.querySelector('textarea').value.trim(); if (!t) return; editing = null; await saveMemo(m => { const n = find(m); n.t = t; n.u = nowIso(); }); }
-    else if (a === 'del') { confirmDel = id; editing = null; renderMemo(); }
-    else if (a === 'del2') { confirmDel = null; await saveMemo(m => { m.notes = m.notes.filter(n => n.id !== id); }); }
+  async function loadUsers() {
+    try { USERS = await rpc('wb_users_list', { p_tok: TOK }) || []; S.pending = USERS.filter(u => u.status === 'pending').length; renderHead(); renderUsers(); }
+    catch (e) { if (/denied/.test(e.message)) return expired(); $('#userrows').innerHTML = `<tr><td colspan="7" class="empty">불러오지 못했습니다: ${esc(e.message)}</td></tr>`; }
+  }
+  $('#b_users').onclick = () => { uConfirm = uPw = null; openModal('#m_users'); $('#userrows').innerHTML = '<tr><td colspan="7" class="empty">불러오는 중…</td></tr>'; loadUsers(); };
+  $('#userrows').addEventListener('click', async e => {
+    const b = e.target.closest('button[data-u]'); if (!b) return;
+    const a = b.dataset.u, id = Number(b.dataset.id);
+    if (a === 'cancel') { uConfirm = uPw = null; return renderUsers(); }
+    if (a === 'rej' || a === 'off') { uConfirm = a + id; uPw = null; return renderUsers(); }
+    if (a === 'pw') { uPw = id; uConfirm = null; renderUsers(); return $('#userrows .upw')?.focus(); }
+    const call = a === 'ok' || a === 'on' ? ['wb_user_set', { p_status: 'active' }] : a === 'off2' ? ['wb_user_set', { p_status: 'off' }] : a === 'role' ? ['wb_user_set', { p_role: b.dataset.r }]
+      : a === 'rej2' ? ['wb_user_reject', {}] : a === 'pw2' ? ['wb_user_set', { p_pw: $('#userrows .upw').value }] : null;
+    if (!call) return;
+    b.disabled = true;
+    try { await rpc(call[0], Object.assign({ p_tok: TOK, p_uid: id }, call[1])); uConfirm = uPw = null; toast(a === 'pw2' ? '비밀번호를 바꿨습니다. 그 직원은 새 비밀번호로 다시 로그인합니다.' : '저장했습니다.'); loadUsers(); }
+    catch (err) { b.disabled = false; if (/denied/.test(err.message)) return expired(); toast(/bad_pw/.test(err.message) ? '비밀번호는 6자 이상입니다.' : /self/.test(err.message) ? '본인 계정은 바꿀 수 없습니다.' : '저장하지 못했습니다: ' + err.message); }
   });
 
-  function render() { renderTabs(); renderUm(); renderMemo(); }
+  // ---------- 내 비밀번호 ----------
+  $('#b_me').onclick = () => { $('#mepwf').reset(); $('#meerr').textContent = ''; openModal('#m_me'); setTimeout(() => $('#me_old').focus(), 0); };
+  $('#mepwf').addEventListener('submit', async e => {
+    e.preventDefault();
+    if ($('#me_new').value !== $('#me_new2').value) { $('#meerr').textContent = '새 비밀번호 확인이 다릅니다.'; return; }
+    try { await rpc('wb_my_pw', { p_tok: TOK, p_old: $('#me_old').value, p_new: $('#me_new').value }); closeModal($('#m_me')); toast('비밀번호를 바꿨습니다.'); }
+    catch (err) { if (/denied/.test(err.message)) return expired(); $('#meerr').textContent = /bad_old/.test(err.message) ? '지금 비밀번호가 맞지 않습니다.' : /bad_pw/.test(err.message) ? '새 비밀번호는 6자 이상입니다.' : '바꾸지 못했습니다: ' + err.message; }
+  });
+
+  function expired() { store.del(TK); TOK = ''; $$('.modal').forEach(m => m.hidden = true); showLock('로그인이 끝났습니다. 다시 로그인해 주세요.'); }
+  function renderAll() { renderHead(); renderUm(); }
 
   // ---------- 시작 ----------
-  const h = (location.hash || '').slice(1); if (['um', 'hw', 'memo'].includes(h)) S.tab = h;
-  if (!PASS) showLock();
-  else load().then(() => { $('#app').hidden = false; render(); }).catch(e => { if (/denied/.test(e.message)) { store.del(PK); showLock('비밀번호가 바뀌었습니다. 다시 입력해 주세요.'); } else { $('#app').hidden = false; render(); toast('불러오기 실패: ' + e.message); } });
-  // 1분마다 새로고침(메모 편집 중엔 미매칭만 다시 그림)
+  if (!TOK) showLock();
+  else load().then(() => { $('#app').hidden = false; renderAll(); }).catch(e => { if (/denied/.test(e.message)) expired(); else { $('#app').hidden = false; renderAll(); toast('불러오기 실패: ' + e.message); } });
+  // 1분마다 새로고침 (메모 입력 중이면 표는 그대로 둠)
   setInterval(async () => {
-    if (!PASS || document.hidden || saving) return;
-    try { const keepMemo = editing || $('#memotxt').value; const m = S.memo, ma = S.memoAt; await load(); if (keepMemo) { S.memo = m; S.memoAt = ma; } renderUm(); if (!keepMemo) renderMemo(); } catch (e) {}
+    if (!TOK || document.hidden || S.busy || !$('#lock').hidden) return;
+    try {
+      await load(); renderHead();
+      const f = document.activeElement;
+      if (f && f.matches && f.matches('.anote')) return;
+      renderUm();
+    } catch (e) { if (/denied/.test(e.message)) expired(); }
   }, 60000);
 })();
 </script>
