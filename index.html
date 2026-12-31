@@ -38,7 +38,7 @@ h1{font-size:20px;letter-spacing:-.02em;margin:24px 0 4px}
 .sum{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap;margin:0 0 12px;font-size:13px;color:var(--ink2)}
 .sum b{font-size:20px;font-variant-numeric:tabular-nums;margin-right:4px}
 .sum .r b{color:var(--red)} .sum .g b{color:var(--green)}
-#umt{min-width:1260px;table-layout:fixed}
+#umt{min-width:1362px;table-layout:fixed}
 #umt th,#umt td{padding:9px 6px;white-space:nowrap;vertical-align:middle;text-align:center}
 #umt tbody tr.row td{overflow:hidden;text-overflow:ellipsis}
 #umt tbody tr.row.exp{cursor:pointer}
@@ -137,6 +137,12 @@ tr.fin td{background:transparent}
 @media (max-width:720px){ .tb input[type=search]{min-width:0;flex:1 1 100%} .grid{border-radius:6px} #umt,#umt tbody{display:block;width:100%} #umt colgroup{display:none} #umt td{padding:2px 0;border-bottom:0;width:auto;white-space:normal} #umt tbody tr.row{padding:12px} #umt tr.det td{padding:8px 12px 12px} }
 
 /* 12/31 로그인 · 상태 · 기록 · 직원 관리 */
+#umt tbody tr.row td.pc{overflow:visible}
+.pbtn{padding:4px 10px;font-size:12px;border-radius:6px}
+.pbtn[aria-expanded="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.acts .sub{display:inline-flex;gap:4px;padding:2px 4px;border:1px dashed var(--line);border-radius:7px}
+.acts .btn[aria-pressed="true"].st-ups,.acts .btn[aria-pressed="true"].st-ups_plan{background:var(--amber-bg);border-color:var(--amber);color:var(--amber)}
+.acts .btn[aria-pressed="true"].st-ups_done{background:var(--green-bg);border-color:var(--green);color:var(--green)}
 .btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 14px;cursor:pointer;font-weight:600;font-size:13px;color:var(--ink2)}
 .btn:hover{border-color:#b0b8c1;color:var(--ink)}
 .btn.pri{background:var(--navy);border-color:var(--navy);color:#fff}
@@ -239,8 +245,8 @@ tr.fin td{background:transparent}
       </div>
       <input type="search" id="q" placeholder="서비스번호·상품·고객번호·담당 검색">
     </div>
-    <div class="card tbl-wrap"><table class="cardify" id="umt"><colgroup><col style="width:84px"><col style="width:36px"><col style="width:96px"><col style="width:44px"><col style="width:64px"><col style="width:104px"><col style="width:104px"><col style="width:160px"><col style="width:160px"><col style="width:70px"><col style="width:70px"><col style="width:70px"><col style="width:70px"><col></colgroup><thead><tr>
-      <th>상태</th><th>No</th><th>찾은 날</th><th>구분</th><th>고객명</th><th>Tkey 서비스번호</th><th>우리 서비스번호</th><th>Tkey 상품</th><th>우리 상품</th><th>Tkey 청약일</th><th>우리 유치일</th><th>Tkey 개통일</th><th>우리 개통일</th><th>확인 결과</th>
+    <div class="card tbl-wrap"><table class="cardify" id="umt"><colgroup><col style="width:84px"><col style="width:36px"><col style="width:96px"><col style="width:44px"><col style="width:64px"><col style="width:104px"><col style="width:104px"><col style="width:160px"><col style="width:160px"><col style="width:70px"><col style="width:70px"><col style="width:70px"><col style="width:70px"><col><col style="width:104px"></colgroup><thead><tr>
+      <th>상태</th><th>No</th><th>찾은 날</th><th>구분</th><th>고객명</th><th>Tkey 서비스번호</th><th>우리 서비스번호</th><th>Tkey 상품</th><th>우리 상품</th><th>Tkey 청약일</th><th>우리 유치일</th><th>Tkey 개통일</th><th>우리 개통일</th><th>확인 결과</th><th>처리</th>
     </tr></thead><tbody></tbody></table></div>
     </div>
     <div class="foot" id="umfoot"></div>
@@ -281,7 +287,7 @@ tr.fin td{background:transparent}
   const store = { get(k){ try{ return localStorage.getItem(k) }catch(e){ return null } }, set(k,v){ try{ localStorage.setItem(k,v) }catch(e){} }, del(k){ try{ localStorage.removeItem(k) }catch(e){} } };
   store.del('wb_pass'); // 예전 페이지 비밀번호 저장값 정리
   let TOK = store.get(TK) || '';
-  const S = { um: null, acts: {}, me: null, pending: 0, kind: 'wire', q: '', open: new Set(), logs: {}, draft: {}, busy: false };
+  const S = { upsOpen: new Set(), um: null, acts: {}, me: null, pending: 0, kind: 'wire', q: '', open: new Set(), logs: {}, draft: {}, busy: false };
   const UK = 'wb_ui';
   const ui = (() => { try { return JSON.parse(store.get(UK) || '{}') || {} } catch (e) { return {} } })();
   const saveUi = () => store.set(UK, JSON.stringify(ui));
@@ -294,7 +300,7 @@ tr.fin td{background:transparent}
     return t ? JSON.parse(t) : null;
   }
   function toast(m) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
-  const ST = { '': '자동', ing: '처리중', done: '처리완료', na: '해당없음' };
+  const ST = { '': '자동', ing: '처리중', done: '처리완료', na: '해당없음', ups_plan: '업셀링 예정', ups_done: '업셀링 완료' };
   const fmt = iso => { if (!iso) return ''; const d = new Date(iso); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 
   // ---------- 로그인 · 가입 ----------
@@ -377,10 +383,12 @@ tr.fin td{background:transparent}
     const a = S.acts[x.svc], au = autoState(x);
     if (a && a.s === 'na') return 'na';
     if (a && a.s === 'done') return 'sdone';
+    if (a && a.s === 'ups_done') return 'udone';
+    if (a && a.s === 'ups_plan' && (au === 'todo' || au === 'mob')) return 'uplan';
     if (a && a.s === 'ing' && (au === 'todo' || au === 'mob')) return 'ing';
     return au;
   }
-  const fin = x => ['done', 'warn', 'sdone', 'na'].includes(stateOf(x));
+  const fin = x => ['done', 'warn', 'sdone', 'udone', 'na'].includes(stateOf(x));
   function hintHtml(x, bySvc) {
     const st = autoState(x);
     if (st === 'mob') return `<div class="hint grey">무선은 워크라인 가입번호 칸 형식이 달라 자동 확인하지 않습니다.</div>`;
@@ -433,6 +441,8 @@ tr.fin td{background:transparent}
     const nt = a && a.note ? ` <span class="sm">· ${esc(a.note)}</span>` : '';
     if (st === 'sdone') return `<span class="rs green">직원 처리완료 <span class="sm">· ${who}</span></span>${nt}`;
     if (st === 'na') return `<span class="rs grey">해당없음 · ${who}</span>${nt}`;
+    if (st === 'udone') return `<span class="rs green">업셀링 완료 <span class="sm">· ${who}</span></span>${nt}`;
+    if (st === 'uplan') return `<span class="rs amber">업셀링 예정 <span class="sm">· ${who}</span></span>${nt} <span class="sm">/</span> ${autoRes(x, bySvc)}`;
     if (st === 'ing') return `<span class="rs amber">처리중 <span class="sm">· ${who}</span></span>${nt} <span class="sm">/</span> ${autoRes(x, bySvc)}`;
     return autoRes(x, bySvc);
   }
@@ -445,34 +455,34 @@ tr.fin td{background:transparent}
       : '<span class="muted">아직 직원이 바꾼 기록이 없습니다.</span>';
     return `<div class="dwrap"><div class="dl">${hintHtml(x, bySvc)}</div>
       <div class="dr2" data-svc="${esc(x.svc)}">
-        <div class="acts"><span class="lbl">상태</span>${btn('ing', '처리중')}${btn('done', '처리완료')}${btn('na', '해당없음')}${btn('', '자동으로 되돌리기')}</div>
+        <div class="acts"><span class="lbl">상태</span>${btn('ing', '처리중')}${btn('done', '처리완료')}<button type="button" class="btn st-ups" data-ups aria-pressed="${cur.startsWith('ups_')}">업셀링</button>${S.upsOpen.has(x.svc) || cur.startsWith('ups_') ? `<span class="sub">${btn('ups_plan', '예정')}${btn('ups_done', '완료')}</span>` : ''}${btn('na', '해당없음')}${btn('', '자동으로 되돌리기')}</div>
         <input class="anote" type="text" maxlength="300" placeholder="메모 (선택, 상태와 같이 저장)" value="${esc(S.draft[x.svc] ?? '')}">
         <ul class="alog">${logHtml}</ul>
       </div></div>`;
   }
   function renderUm() {
     const D = S.um;
-    if (!D) { $('#umt tbody').innerHTML = `<tr><td colspan="14" class="empty">아직 수집된 자료가 없습니다. TkeyManager가 10분마다 올립니다.</td></tr>`; $('#sum').innerHTML = ''; return; }
+    if (!D) { $('#umt tbody').innerHTML = `<tr><td colspan="15" class="empty">아직 수집된 자료가 없습니다. TkeyManager가 10분마다 올립니다.</td></tr>`; $('#sum').innerHTML = ''; return; }
     // 워크라인에 아직 없는 건은 개통 후 2일 동안 기다림(직원이 상태를 고른 건은 바로 보임)
     const waiting = x => !S.acts[x.svc] && !x.done && !x.wl && !x.pdiff && (x.unchecked || daysSince(x.gt) < 2);
     const all0 = D.items || [];
     const all = all0.filter(x => !waiting(x)), bySvc = Object.fromEntries(all0.map(x => [x.svc, x]));
     const nWait = all0.filter(x => waiting(x) && (S.kind === 'all' || x.kind === S.kind)).length;
     const inRange = x => (!S.df || (x.gt || '') >= S.df) && (!S.dt || (x.gt || '') <= S.dt);
-    const always = x => ['todo', 'ing'].includes(stateOf(x));
+    const always = x => ['todo', 'ing', 'uplan'].includes(stateOf(x));
     const pinned = x => S.frozen && S.frozen.has(x.svc);
     const byKind = all.filter(x => (S.kind === 'all' || x.kind === S.kind) && (always(x) || inRange(x) || pinned(x)));
     const cnt = s => byKind.filter(x => stateOf(x) === s).length;
-    const nFin = byKind.filter(x => ['done', 'warn', 'sdone'].includes(stateOf(x))).length;
-    $('#sum').innerHTML = `<span class="r"><b>${cnt('todo')}</b>처리 필요</span><span class="a"><b>${cnt('ing')}</b>처리중</span><span class="g"><b>${nFin}</b>처리완료</span>${cnt('na') ? `<span class="muted"><b>${cnt('na')}</b>해당없음</span>` : ''}${nWait ? `<span class="muted" title="개통 후 2일이 안 돼 워크라인 접수 입력을 기다리는 건">워크라인 입력 대기 ${nWait}건</span>` : ''}`;
+    const nFin = byKind.filter(x => ['done', 'warn', 'sdone', 'udone'].includes(stateOf(x))).length;
+    $('#sum').innerHTML = `<span class="r"><b>${cnt('todo')}</b>처리 필요</span><span class="a"><b>${cnt('ing')}</b>처리중</span>${cnt('uplan') ? `<span class="a"><b>${cnt('uplan')}</b>업셀링 예정</span>` : ''}<span class="g"><b>${nFin}</b>처리완료</span>${cnt('na') ? `<span class="muted"><b>${cnt('na')}</b>해당없음</span>` : ''}${nWait ? `<span class="muted" title="개통 후 2일이 안 돼 워크라인 접수 입력을 기다리는 건">워크라인 입력 대기 ${nWait}건</span>` : ''}`;
     const q = S.q.trim().toLowerCase();
     let rows = byKind.filter(x => { if (!q) return true; const a = S.acts[x.svc] || {}; return [x.svc, x.name, x.prod, x.plan, x.wl && x.wl.goods, x.hint && x.hint.goods, x.wl && x.wl.partner, x.hint && x.hint.partner, a.by, a.note].join(' ').toLowerCase().includes(q); });
-    const ord = { todo: 0, ing: 1, mob: 2, warn: 3, done: 3, sdone: 3, na: 4 };
-    const finAt = x => { const a = S.acts[x.svc]; return a && (a.s === 'done' || a.s === 'na') ? String(a.at).slice(0, 10) : (x.done || ''); };
+    const ord = { todo: 0, ing: 1, uplan: 1, mob: 2, warn: 3, done: 3, sdone: 3, udone: 3, na: 4 };
+    const finAt = x => { const a = S.acts[x.svc]; return a && (a.s === 'done' || a.s === 'na' || a.s === 'ups_done') ? String(a.at).slice(0, 10) : (x.done || ''); };
     rows.sort((a, b) => ord[stateOf(a)] - ord[stateOf(b)] || (fin(a) ? finAt(b).localeCompare(finAt(a)) : (b.first || '').slice(0, 10).localeCompare((a.first || '').slice(0, 10))) || (b.gt || '').localeCompare(a.gt || ''));
     // 상태를 바꾼 뒤엔 그 순간 순서 유지(유선/무선·기간·검색 바꾸거나 새로고침하면 다시 정렬)
     if (S.frozen) { const base = new Map(rows.map((x, i) => [x.svc, i])); const pos = x => S.frozen.has(x.svc) ? S.frozen.get(x.svc) : 1e6 + base.get(x.svc); rows.sort((a, b) => pos(a) - pos(b)); }
-    const badge = { todo: '<span class="badge b-red">처리 필요</span>', ing: '<span class="badge b-amber">처리중</span>', done: '<span class="badge b-green">처리완료</span>', warn: '<span class="badge b-green">처리완료</span>', sdone: '<span class="badge b-green">처리완료</span>', na: '<span class="badge b-grey">해당없음</span>', mob: '<span class="badge b-grey">무선</span>' };
+    const badge = { todo: '<span class="badge b-red">처리 필요</span>', ing: '<span class="badge b-amber">처리중</span>', done: '<span class="badge b-green">처리완료</span>', warn: '<span class="badge b-green">처리완료</span>', sdone: '<span class="badge b-green">처리완료</span>', uplan: '<span class="badge b-amber">업셀링 예정</span>', udone: '<span class="badge b-green">업셀링 완료</span>', na: '<span class="badge b-grey">해당없음</span>', mob: '<span class="badge b-grey">무선</span>' };
     const dash = '<span class="muted">-</span>';
     const dcell = (ours, tk) => { if (!ours) return dash; const o = String(ours).slice(0, 10); return esc(md(o)) + (tk && o !== String(tk).slice(0, 10) ? ' <span class="neq" title="Tkey와 다름">≠</span>' : ''); };
     const tkProd = x => x.plan ? x.plan : x.prod;
@@ -491,8 +501,9 @@ tr.fin td{background:transparent}
       <td class="num" data-l="우리 유치일">${w ? dcell(w.yuchi, x.appl) : dash}</td>
       <td class="num" data-l="Tkey 개통일">${esc(md(x.gt)) || dash}</td>
       <td class="num" data-l="우리 개통일">${w ? dcell(w.gt, x.gt) : dash}</td>
-      <td class="res" data-l="확인 결과" title="${esc(String(shortRes(x, bySvc)).replace(/<[^>]+>/g, ''))}">${shortRes(x, bySvc)}</td></tr>${op ? `<tr class="det"><td colspan="14">${detHtml(x, bySvc)}</td></tr>` : ''}`; }).join('')
-      : `<tr><td colspan="14" class="empty">${q ? '해당하는 건이 없습니다.' : '미매칭이 없습니다.'}</td></tr>`;
+      <td class="res" data-l="확인 결과" title="${esc(String(shortRes(x, bySvc)).replace(/<[^>]+>/g, ''))}">${shortRes(x, bySvc)}</td>
+      <td class="pc" data-l="처리"><button type="button" class="btn pbtn" aria-expanded="${op}">${op ? '닫기' : '상태 변경'}</button></td></tr>${op ? `<tr class="det"><td colspan="15">${detHtml(x, bySvc)}</td></tr>` : ''}`; }).join('')
+      : `<tr><td colspan="15" class="empty">${q ? '해당하는 건이 없습니다.' : '미매칭이 없습니다.'}</td></tr>`;
     $('#umfoot').innerHTML = `확인 ${esc(D.at)} · 10분마다 갱신 · Tkey ${esc((D.tk_from || '').slice(5).replace('-', '/'))}~ 개통 ${esc(String(D.tk_n || ''))}건 대조 · 업셀링 기록 확인 ${esc(D.ups_at || '-')}(하루 두 번)<br>개통일 기간은 처리완료·해당없음에만 적용됩니다(처리 필요·처리중은 항상 보임). 워크라인에 아직 없는 건은 개통 후 2일 동안 '입력 대기'로 기다렸다가 그래도 없으면 처리 필요로 올립니다. 고객번호는 워크라인 고객관리 검색에서 "고객번호"를 골라 찾을 수 있습니다.`;
     $('#upd').textContent = '갱신 ' + (D.at || '').slice(5).replace('-', '/');
   }
@@ -505,6 +516,8 @@ tr.fin td{background:transparent}
   $$('#kindSeg button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.k === S.kind)));
   $('#q').addEventListener('input', e => { S.frozen = null; S.q = e.target.value; renderUm(); });
   $('#umt tbody').addEventListener('click', async e => {
+    const ub = e.target.closest('.acts button[data-ups]');
+    if (ub) { const k = ub.closest('.dr2').dataset.svc; S.upsOpen.has(k) ? S.upsOpen.delete(k) : S.upsOpen.add(k); renderUm(); return; }
     const sb = e.target.closest('.acts button[data-st]');
     if (sb) {
       const box = sb.closest('.dr2'), svc = box.dataset.svc, st = sb.dataset.st, note = box.querySelector('.anote').value;
@@ -517,7 +530,7 @@ tr.fin td{background:transparent}
         S.busy = false; renderUm(); loadSvcLog(svc);
       } catch (err) {
         S.busy = false; if (/denied/.test(err.message)) return expired();
-        toast('바꾸지 못했습니다: ' + err.message); renderUm();
+        toast(/bad_state|check constraint/.test(err.message) ? '업셀링 상태는 서버 준비 후 쓸 수 있습니다(SQL 실행 필요).' : '바꾸지 못했습니다: ' + err.message); renderUm();
       }
       return;
     }

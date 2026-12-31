@@ -3,3 +3,4 @@
 .repo_name
 wb_setup.sql
 wb_auth.sql
+wb_ups.sql
