@@ -460,7 +460,8 @@ tr.fin td{background:transparent}
     const nWait = all0.filter(x => waiting(x) && (S.kind === 'all' || x.kind === S.kind)).length;
     const inRange = x => (!S.df || (x.gt || '') >= S.df) && (!S.dt || (x.gt || '') <= S.dt);
     const always = x => ['todo', 'ing'].includes(stateOf(x));
-    const byKind = all.filter(x => (S.kind === 'all' || x.kind === S.kind) && (always(x) || inRange(x)));
+    const pinned = x => S.frozen && S.frozen.has(x.svc);
+    const byKind = all.filter(x => (S.kind === 'all' || x.kind === S.kind) && (always(x) || inRange(x) || pinned(x)));
     const cnt = s => byKind.filter(x => stateOf(x) === s).length;
     const nFin = byKind.filter(x => ['done', 'warn', 'sdone'].includes(stateOf(x))).length;
     $('#sum').innerHTML = `<span class="r"><b>${cnt('todo')}</b>처리 필요</span><span class="a"><b>${cnt('ing')}</b>처리중</span><span class="g"><b>${nFin}</b>처리완료</span>${cnt('na') ? `<span class="muted"><b>${cnt('na')}</b>해당없음</span>` : ''}${nWait ? `<span class="muted" title="개통 후 2일이 안 돼 워크라인 접수 입력을 기다리는 건">워크라인 입력 대기 ${nWait}건</span>` : ''}`;
@@ -469,6 +470,8 @@ tr.fin td{background:transparent}
     const ord = { todo: 0, ing: 1, mob: 2, warn: 3, done: 3, sdone: 3, na: 4 };
     const finAt = x => { const a = S.acts[x.svc]; return a && (a.s === 'done' || a.s === 'na') ? String(a.at).slice(0, 10) : (x.done || ''); };
     rows.sort((a, b) => ord[stateOf(a)] - ord[stateOf(b)] || (fin(a) ? finAt(b).localeCompare(finAt(a)) : (b.first || '').slice(0, 10).localeCompare((a.first || '').slice(0, 10))) || (b.gt || '').localeCompare(a.gt || ''));
+    // 상태를 바꾼 뒤엔 그 순간 순서 유지(유선/무선·기간·검색 바꾸거나 새로고침하면 다시 정렬)
+    if (S.frozen) { const base = new Map(rows.map((x, i) => [x.svc, i])); const pos = x => S.frozen.has(x.svc) ? S.frozen.get(x.svc) : 1e6 + base.get(x.svc); rows.sort((a, b) => pos(a) - pos(b)); }
     const badge = { todo: '<span class="badge b-red">처리 필요</span>', ing: '<span class="badge b-amber">처리중</span>', done: '<span class="badge b-green">처리완료</span>', warn: '<span class="badge b-green">처리완료</span>', sdone: '<span class="badge b-green">처리완료</span>', na: '<span class="badge b-grey">해당없음</span>', mob: '<span class="badge b-grey">무선</span>' };
     const dash = '<span class="muted">-</span>';
     const dcell = (ours, tk) => { if (!ours) return dash; const o = String(ours).slice(0, 10); return esc(md(o)) + (tk && o !== String(tk).slice(0, 10) ? ' <span class="neq" title="Tkey와 다름">≠</span>' : ''); };
@@ -498,14 +501,15 @@ tr.fin td{background:transparent}
     catch (e) { S.logs[svc] = []; if (/denied/.test(e.message)) return expired(); }
     if (S.open.has(svc)) renderUm();
   }
-  $$('#kindSeg button').forEach(b => b.onclick = () => { S.kind = b.dataset.k; ui.kind = S.kind; saveUi(); $$('#kindSeg button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderUm(); });
+  $$('#kindSeg button').forEach(b => b.onclick = () => { S.frozen = null; S.kind = b.dataset.k; ui.kind = S.kind; saveUi(); $$('#kindSeg button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderUm(); });
   $$('#kindSeg button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.k === S.kind)));
-  $('#q').addEventListener('input', e => { S.q = e.target.value; renderUm(); });
+  $('#q').addEventListener('input', e => { S.frozen = null; S.q = e.target.value; renderUm(); });
   $('#umt tbody').addEventListener('click', async e => {
     const sb = e.target.closest('.acts button[data-st]');
     if (sb) {
       const box = sb.closest('.dr2'), svc = box.dataset.svc, st = sb.dataset.st, note = box.querySelector('.anote').value;
       if (S.busy) return; S.busy = true; $$('.acts button').forEach(b => b.disabled = true);
+      if (!S.frozen) S.frozen = new Map($$('#umt tr.row').map((r, i) => [r.dataset.svc, i]));
       try {
         const r = await rpc('wb_set', { p_tok: TOK, p_svc: svc, p_state: st, p_note: note });
         if (r) S.acts[svc] = r; else delete S.acts[svc];
@@ -536,9 +540,9 @@ tr.fin td{background:transparent}
   else if (ui.df || ui.dt) { setRange('14'); clearRange(); S.df = ui.df || ''; S.dt = ui.dt || ''; $('#df').value = S.df; $('#dt').value = S.dt; }
   else setRange('14');
   const keepDates = () => { ui.r = ''; ui.df = S.df; ui.dt = S.dt; saveUi(); };
-  $('#df').addEventListener('change', e => { S.df = e.target.value; clearRange(); keepDates(); renderUm(); });
-  $('#dt').addEventListener('change', e => { S.dt = e.target.value; clearRange(); keepDates(); renderUm(); });
-  $$('#rangeSeg button').forEach(b => b.onclick = () => { setRange(b.dataset.r); ui.r = b.dataset.r; ui.df = ui.dt = ''; saveUi(); renderUm(); });
+  $('#df').addEventListener('change', e => { S.frozen = null; S.df = e.target.value; clearRange(); keepDates(); renderUm(); });
+  $('#dt').addEventListener('change', e => { S.frozen = null; S.dt = e.target.value; clearRange(); keepDates(); renderUm(); });
+  $$('#rangeSeg button').forEach(b => b.onclick = () => { S.frozen = null; setRange(b.dataset.r); ui.r = b.dataset.r; ui.df = ui.dt = ''; saveUi(); renderUm(); });
 
   // ---------- 처리 기록 ----------
   let LOGS = [];
